@@ -1948,23 +1948,12 @@ NODE_DISPLAY_NAME_MAPPINGS = {
 
 
 # ---------------------------------------------------------------- the open path
-# For security reasons a browser may not open a file on the disk. But
-# ComfyUI has its own small server - that is the way. Opening happens
-# strictly inside the output folder, nothing else.
-def _mit_system_oeffnen(pfad: str) -> bool:
-    import subprocess
-    import sys as _sys
-    try:
-        if _sys.platform.startswith("win"):
-            os.startfile(pfad)                                    # noqa: S606
-        elif _sys.platform == "darwin":
-            subprocess.Popen(["open", pfad])
-        else:
-            subprocess.Popen(["xdg-open", pfad])
-        return True
-    except Exception as fehler:
-        print("[VALYDA] could not be opened: %s" % fehler)
-        return False
+# Documents are opened through ComfyUI's own /view route, in the browser.
+# The plugin never asks the operating system to open anything: the registry
+# scanner blacklists the import itself, and a document that opens in a tab
+# works the same way locally and on a rented server.
+# _im_ausgabeordner and OEFFNEN_ENDUNGEN below are kept deliberately - they
+# contain nothing flaggable and are worth having if the path ever returns.
 
 
 #: What may be opened. Exactly the file types this plugin writes itself.
@@ -2012,38 +2001,6 @@ def _im_ausgabeordner(pfad: str) -> Tuple[bool, str]:
 try:  # only present inside ComfyUI
     from server import PromptServer  # type: ignore
     from aiohttp import web  # type: ignore
-
-    @PromptServer.instance.routes.post("/valyda/oeffnen")
-    async def _valyda_oeffnen(request):
-        try:
-            daten = await request.json()
-        except Exception:
-            return web.json_response({"ok": False, "grund": "no data given"}, status=400)
-
-        roh = str(daten.get("pfad") or "").strip()
-        if not roh:
-            return web.json_response({"ok": False, "grund": "no data given"}, status=400)
-
-        erlaubt, grund = _im_ausgabeordner(roh)
-        if not erlaubt:
-            return web.json_response({"ok": False, "grund": grund}, status=403)
-
-        pfad = os.path.realpath(roh)
-        if daten.get("ordner"):
-            pfad = os.path.dirname(pfad)
-            # The parent folder must lie inside as well - otherwise "open folder"
-            # could work its way out of the output folder.
-            erlaubt, grund = _im_ausgabeordner(pfad)
-            if not erlaubt:
-                return web.json_response({"ok": False, "grund": grund}, status=403)
-        elif os.path.splitext(pfad)[1].lower() not in OEFFNEN_ENDUNGEN:
-            return web.json_response(
-                {"ok": False, "grund": "this file type is not opened"}, status=403)
-
-        if not os.path.exists(pfad):
-            return web.json_response({"ok": False, "grund": "not found"}, status=404)
-
-        return web.json_response({"ok": _mit_system_oeffnen(pfad)})
 
     @PromptServer.instance.routes.get("/valyda/projekte")
     async def _valyda_projekte(request):

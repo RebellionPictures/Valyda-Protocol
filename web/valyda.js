@@ -210,35 +210,13 @@ function valyda_pdf_url(dok) {
 }
 
 /**
- * Asks the ComfyUI server to open a file or its folder.
- * A browser cannot do this itself - the small server behind ComfyUI can.
- */
-async function valyda_oeffnen(pfad, ordner) {
-  if (!pfad) return;
-  try {
-    const antwort = await api.fetchApi("/valyda/oeffnen", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pfad: pfad, ordner: !!ordner }),
-    });
-    const d = await antwort.json();
-    if (!d.ok) console.warn("[VALYDA] not opened:", d.grund || "");
-  } catch (e) {
-    console.warn("[VALYDA] open request failed:", e);
-  }
-}
-
-/**
- * Opens one result document the right way for where the server runs:
- * locally with the system viewer, remotely by fetching it into the browser.
+ * Opens one result document - always in the browser, through ComfyUI's own
+ * /view route. Works the same locally and on a rented server, and asks the
+ * operating system for nothing.
  */
 function dok_oeffnen(dok) {
-  if (server_ist_hier()) {
-    valyda_oeffnen(dok.pfad, false);
-  } else {
-    const url = valyda_pdf_url(dok);
-    if (url) window.open(url, "_blank");
-  }
+  const url = valyda_pdf_url(dok);
+  if (url) window.open(url, "_blank");
 }
 
 /**
@@ -765,12 +743,9 @@ app.registerExtension({
           d.style.cssText = "color:#E4E9E0;font:600 9.5px monospace;" +
                             "word-break:break-all;margin-top:2px;cursor:pointer;";
           d.title = englisch
-            ? (server_ist_hier() ? "Click to open the document"
-                                 : "Click to open the document in the browser")
-            : (server_ist_hier()
-               ? "Click to open " + MITTELPUNKT + " Dokument \u00f6ffnen"
-               : "Click to open in the browser " + MITTELPUNKT
-                 + " im Browser \u00f6ffnen");
+            ? "Click to open the document in the browser"
+            : "Click to open in the browser " + MITTELPUNKT
+              + " im Browser \u00f6ffnen";
           d.onclick = () => dok_oeffnen(dok);
           zeile.appendChild(d);
 
@@ -787,28 +762,52 @@ app.registerExtension({
             "background:" + GRUEN + ";color:" + DUNKEL + ";" +
             "font:700 10px sans-serif;text-align:center;letter-spacing:.05em;";
           oeffnen.title = englisch
-            ? (server_ist_hier() ? "Opens the document"
-                                 : "Fetches the document into the browser")
-            : (server_ist_hier()
-               ? "Opens the document " + MITTELPUNKT + " \u00d6ffnet das Dokument"
-               : "Fetches the document into the browser " + MITTELPUNKT
-                 + " holt es \u00fcber ComfyUI in den Browser");
+            ? "Fetches the document into the browser"
+            : "Fetches the document into the browser " + MITTELPUNKT
+              + " holt es \u00fcber ComfyUI in den Browser";
           oeffnen.onclick = () => dok_oeffnen(dok);
           knopfzeile.appendChild(oeffnen);
 
-          // "Folder" oeffnet ein Fenster AUF DEM SERVER - nur sinnvoll, wenn
-          // der Server hier laeuft; sonst bleibt der Knopf weg.
+          // Frueher oeffnete "Folder" ein Fenster AUF DEM SERVER. Das ging nur
+          // ueber einen Systemaufruf, und den sperrt der Registry-Pruefer.
+          // Der Knopf bleibt, kopiert aber nur den Pfad - einfuegen kann ihn
+          // der Nutzer selbst in Explorer oder Finder.
           if (server_ist_hier()) {
             const ordner = document.createElement("div");
-            ordner.textContent = "Folder";
+            ordner.textContent = "Copy path";
             ordner.style.cssText =
               "flex:0 0 auto;padding:5px 9px;border:1px solid #4a5058;" +
               "border-radius:4px;color:#c8e08a;font:600 9.5px sans-serif;" +
               "text-align:center;cursor:pointer;background:#22262b;";
             ordner.title = englisch
-              ? "Open the folder"
-              : "Open the folder " + MITTELPUNKT + " Ordner \u00f6ffnen";
-            ordner.onclick = () => valyda_oeffnen(dok.pfad, true);
+              ? "Copy the file path"
+              : "Copy the file path " + MITTELPUNKT + " Dateipfad kopieren";
+            // Die Rueckmeldung folgt dem WIRKLICHEN Ergebnis. writeText gibt
+            // ein Versprechen zurueck: weist der Browser das Kopieren ab,
+            // kommt die Ablehnung erst spaeter und liefe an einem blossen
+            // try/catch vorbei - der Knopf haette "Kopiert" gesagt, obwohl
+            // nichts in der Zwischenablage steht. Ein Knopf, der mehr
+            // verspricht als er liefert, ist schlimmer als gar keiner.
+            // Beide Wege muessen also gefangen werden: der sofortige Fehler
+            // (ohne sicheren Kontext gibt es navigator.clipboard gar nicht)
+            // und die spaete Ablehnung.
+            ordner.onclick = () => {
+              const gut     = englisch ? "Copied"       : "Kopiert";
+              const schlecht = englisch ? "Not possible" : "Geht nicht";
+              const sagen = (wort) => {
+                ordner.textContent = wort;
+                setTimeout(() => { ordner.textContent = "Copy path"; }, 1200);
+              };
+              try {
+                // Promise.resolve haelt auch den Fall aus, dass eine alte
+                // Umsetzung nichts statt eines Versprechens zurueckgibt.
+                Promise.resolve(navigator.clipboard.writeText(dok.pfad))
+                  .then(() => sagen(gut))
+                  .catch(() => sagen(schlecht));
+              } catch (e) {
+                sagen(schlecht);
+              }
+            };
             knopfzeile.appendChild(ordner);
           }
           zeile.appendChild(knopfzeile);

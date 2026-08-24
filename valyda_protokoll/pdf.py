@@ -62,13 +62,6 @@ SAND = colors.HexColor("#FDF3E3")
 SANDR = colors.HexColor("#C8892B")
 
 SATZBREITE = 174 * mm
-# Der Rechteinhaber der SOFTWARE, wie ihn die LICENSE nennt (MIT,
-# "Copyright (c) 2026 Peter Nix") - und wie ihn der abgenommene
-# Entwurf-3 in der Fusszeile fuehrt ("© 2026 Peter Nix"). Vorher stand
-# hier die Firma; Fusszeile und Lizenz nannten damit zwei verschiedene
-# Inhaber.
-RECHTEINHABER = "Peter Nix"
-COPYRIGHT_JAHR = "2026"
 VERSION = "2.3"
 
 _LOGO_MITTE = None
@@ -963,9 +956,14 @@ def _rahmen_neu(dokumentart: str, kopf_rechts: str, mit_kopfzeile: bool):
         c.line(18 * mm, 14 * mm, b - 18 * mm, 14 * mm)
         c.setFillColor(GRAU)
         c.setFont("Helvetica", 6.8)
-        fuss = ("VALYDA AI PROTOCOL %s  \u00b7  \u00a9 %s %s  \u00b7  "
+        # No copyright notice of the software author here (Pit, 23.08.). The
+        # content of a protocol belongs to the PRODUCER - his statements, his
+        # production, his document. A copyright line of the tool's author
+        # underneath would claim a right in someone else's content. Which tool
+        # produced the sheet stays: that is provenance, not advertising.
+        fuss = ("VALYDA AI PROTOCOL %s  \u00b7  "
                 "Self-declaration by the producer, not a proof of authenticity"
-                % (VERSION, COPYRIGHT_JAHR, RECHTEINHABER))
+                % VERSION)
         platz = (b - 18 * mm) - c.stringWidth("8 / 8", "Helvetica", 6.8) \
             - 18 * mm - 8
         while fuss and c.stringWidth(fuss, "Helvetica", 6.8) > platz:
@@ -980,7 +978,13 @@ def _dok_neu(pfad: str, titel: str, dokumentart: str, kopf_rechts: str,
     doc = BaseDocTemplate(pfad, pagesize=A4, leftMargin=18 * mm,
                           rightMargin=18 * mm, topMargin=22 * mm,
                           bottomMargin=18 * mm, title=titel,
-                          author=RECHTEINHABER, creator="VALYDA AI Protocol")
+                          # Empty, not omitted: leaving the argument out makes
+                          # reportlab write "(anonymous)" into /Author
+                          # (measured 23.08. against reportlab 5.0.0). The
+                          # author of a protocol is the producer, and we do not
+                          # know his name - so the field stays blank. "creator"
+                          # is the field meant for the producing program.
+                          author="", creator="VALYDA AI Protocol")
     doc.addPageTemplates([PageTemplate(
         id="s", frames=[Frame(18 * mm, 18 * mm, A4[0] - 36 * mm,
                               A4[1] - 40 * mm, id="n", leftPadding=0,
@@ -3423,8 +3427,11 @@ def erklaerungsbogen(akten: List[Dict[str, Any]], pfad: str,
     doc = BaseDocTemplate(pfad, pagesize=A4, leftMargin=18 * mm,
                           rightMargin=18 * mm, topMargin=22 * mm,
                           bottomMargin=18 * mm,
-                          title="Erklärungsbogen KI", author=RECHTEINHABER,
-                          creator="VALYDA AI Protocol")
+                          title="Erklärungsbogen KI",
+                          # Empty, not omitted - see _dok_neu. This sheet draws
+                          # its own frame (_bogen_rahmen) and never carried a
+                          # copyright line, so only the author field changes.
+                          author="", creator="VALYDA AI Protocol")
     doc.addPageTemplates([PageTemplate(
         id="b", frames=[Frame(18 * mm, 18 * mm, A4[0] - 36 * mm, A4[1] - 40 * mm,
                               id="n", leftPadding=0, rightPadding=0,
