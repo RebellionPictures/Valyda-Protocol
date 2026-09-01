@@ -1,7 +1,7 @@
 [project]
 # Registry node id. Immutable once published — users install with:
 #   comfy node install valyda-protocol
-name = "valyda-protocol"
+name = "valyda-ai-protocol"
 description = "ComfyUI Node for automated log generation in accordance with the European AI Act"
 # Semantic versioning. The registry rejects a re-publish of an existing version,
 # so bump this before every publish. See note in SETUP-GITHUB.md about 2.3.
