@@ -1,0 +1,323 @@
+{
+  "ValydaProtokollInternational": {
+    "display_name": "VALYDA AI PROTOCOL · EU AI Act · Creator (Web, Social, Festival)",
+    "description": "NIMM DIESEN, wenn du im Web, in sozialen Medien oder auf Festivals veröffentlichst.\n\nEine Seite nach Artikel 50 EU-KI-Verordnung. Art der Kennzeichnung wählen, ausführen, fertig. Alles andere - Modell, Prüfsummen, Prompt, Quelle - wird automatisch aus dem Ablauf gelesen und in der Aktendatei abgelegt.\n\nDer Prompt wird nur gedruckt, wenn Store_Prompt auf 'show prompt' steht; standardmäßig bleibt er verborgen und nur seine Prüfsumme erscheint.",
+    "inputs": {
+      "video": {
+        "name": "video",
+        "tooltip": "Den VIDEO-Ausgang des Speichern- oder Combine-Knotens anschließen. Video, Bild oder Ton - eines davon genügt."
+      },
+      "images": {
+        "name": "images",
+        "tooltip": "Die Ergebnisbilder anschließen."
+      },
+      "audio": {
+        "name": "audio",
+        "tooltip": "Für synthetische Stimme oder Klang. Als Vorschau dient die Wellenform."
+      },
+      "Production": {
+        "name": "Produktion",
+        "tooltip": "Fasst Clips desselben Werks in einem Ordner zusammen. Überall dieselbe Schreibweise verwenden."
+      },
+      "Scene": {
+        "name": "Szene / Sequenz",
+        "tooltip": "Bezeichnung der Szene oder Einstellung, z. B. 'Szene 14 - Himmelsersatz'"
+      },
+      "Reason_for_AI_Use": {
+        "name": "Grund für den KI-Einsatz",
+        "tooltip": "Warum in dieser Einstellung KI eingesetzt wurde, z. B. 'Wetterangleichung an die Nachbarszene'"
+      },
+      "Disclosure_Type": {
+        "name": "Art der Kennzeichnung",
+        "tooltip": "Die eine Entscheidung, die dieser Knoten von dir verlangt.\n\nArtikel 50 Absatz 4 EU-KI-Verordnung - deine Einschätzung, das Werkzeug entscheidet das nie für dich.\n\nDie Definition ist weit: sie erfasst Personen, Gegenstände, Orte und Ereignisse, die es in Wirklichkeit geben KÖNNTE. Ein realistisch wirkendes Auto fällt darunter, auch wenn es genau dieses Auto nie gab. Außerhalb bleibt nur, was offensichtlich unmöglich ist - Drachen, Menschen, die ohne Hilfsmittel fliegen.\n\nRealistischer Inhalt - sichtbare Kennzeichnung: Kennzeichnung erforderlich.\nKünstlerisches Werk - zurückhaltender Hinweis: die Pflicht bleibt, der Hinweis darf zurückhaltend sein, z. B. im Abspann.\nOffensichtlich fantastisch - keine Kennzeichnung: keine Pflicht.\nnicht eingestuft: nichts ist entschieden, nichts wird angekreuzt.",
+        "options": {
+          "not classified": "nicht eingestuft",
+          "Realistic content - visible label": "realistischer Inhalt - sichtbare Kennzeichnung",
+          "Artistic work - discreet notice": "künstlerisches Werk - zurückhaltender Hinweis",
+          "Clearly fantastical - no disclosure": "offensichtlich fantastisch - keine Kennzeichnung"
+        }
+      },
+      "Timecode_In": {
+        "name": "Start-Timecode",
+        "tooltip": "Start-Timecode im fertigen Schnitt, von Hand eingetragen.\nFormat: Stunden:Minuten:Sekunden:Bilder, z. B. 00:21:48:11\nPunkte oder Kommas werden zu Doppelpunkten. Leer lassen, bis der Schnitt abgenommen ist."
+      },
+      "Timecode_Out": {
+        "name": "End-Timecode",
+        "tooltip": "End-Timecode im fertigen Schnitt. Wenn gesetzt, gilt er wie eingetragen; wenn leer, wird er aus Bildrate und Bildzahl errechnet, soweit möglich."
+      },
+      "Source_Footage": {
+        "name": "Ausgangsmaterial",
+        "tooltip": "Das Werkzeug sieht nur, DASS ein Bild in den Ablauf ging - nicht, woher es stammt. Ein KI-Bild sieht für ComfyUI aus wie ein Foto.\n\n'AI-generated itself' setzt den Status auf vollständig generiert. Diese Angabe kommt von DIR und wird als solche gekennzeichnet.",
+        "options": {
+          "not stated": "nicht angegeben",
+          "real footage": "Realaufnahme",
+          "AI-generated itself": "selbst KI-erzeugt",
+          "mixed": "gemischt"
+        }
+      },
+      "Creator": {
+        "name": "Urheber",
+        "tooltip": "Dein Name oder deine E-Mail. Erscheint im Nachweis."
+      },
+      "Producer": {
+        "name": "Produzent",
+        "tooltip": "Produktionsfirma. Leer gelassen: 'nicht angegeben'."
+      },
+      "Co_Producer": {
+        "name": "Co-Produzent",
+        "tooltip": "Koproduzierende Firma, falls vorhanden. Erscheint nur im Nachweis, wenn ausgefüllt."
+      },
+      "Published_On": {
+        "name": "Veröffentlicht auf",
+        "tooltip": "Wo dieser Clip veröffentlicht wird. Lieferst du an einen Sender? Dann den Broadcast-Knoten nehmen - dieser Knoten speichert den Prompt standardmäßig nur als Prüfsumme, ein Sendernachweis wäre damit unvollständig.\n\nJede Rubrik hat ihr eigenes 'andere' - für eine Plattform, Seite oder Auswertung, die hier nicht steht. Das letzte 'other / sonstiges' ist für alles, was in keine der drei Rubriken passt (Intranet-Schulung, Firmenpräsentation, Ausschreibungsbeitrag).\n\nDer Vorsatz (Social/Web/Auswertung) gliedert nur die Liste - in der Akte steht allein der Teil dahinter.",
+        "options": {
+          "Social · andere Plattform / other platform": "Social · andere Plattform",
+          "Web · andere Seite / other site": "Web · andere Seite",
+          "Auswertung · Kino / theatrical release": "Auswertung · Kino",
+          "Auswertung · Ausstellung / exhibition": "Auswertung · Ausstellung",
+          "Auswertung · Messe / trade show": "Auswertung · Messe",
+          "Auswertung · andere Auswertung / other release": "Auswertung · andere Auswertung",
+          "other / sonstiges": "sonstiges"
+        }
+      },
+      "Published_On_Name": {
+        "name": "↳ genau · und zwar",
+        "tooltip": "Welches genau?\n   Auswertung · Festival        ->  Berlinale 2027\n   Social · andere Plattform    ->  Mastodon\n   Web · Website / own site     ->  rebellion-pictures.de\n   Social · YouTube             ->  Kanal Rebellion Docs (freiwillig)\n\nBei allen 'andere'-Einträgen und bei Festival, Kino, Ausstellung, Messe, Website und Podcast nötig. Bei benannten Plattformen freiwillig. Im Dokument steht beides als EINE Zeile: 'Festival · Berlinale 2027'."
+      },
+      "Rights_Holder": {
+        "name": "Rechteinhaber",
+        "tooltip": "Rechteinhaber der PRODUKTION, nicht dieser Software."
+      },
+      "Output_File": {
+        "name": "Name der Ausgabedatei",
+        "tooltip": "Vollständiger Pfad der gespeicherten Datei. Nur dann bindet die Prüfsumme den Nachweis an genau diese Datei."
+      },
+      "Label_Wording": {
+        "name": "Wortlaut der Kennzeichnung",
+        "tooltip": "Klar verständliche Kennzeichnung, die der Zuschauer sieht. Vage Formulierungen wie 'enhanced media' bestehen die Klarheitsprüfung nicht."
+      },
+      "Store_Prompt": {
+        "name": "Prompt speichern",
+        "tooltip": "Standardmäßig bleibt der Prompt verborgen: gespeichert wird nur seine Prüfsumme - dein Prompt bleibt privat und wird nicht gedruckt. Verborgen heißt: niemand kann den Prompt lesen, aber jeder kann prüfen, dass du ihn nachträglich nicht geändert hast.\n\n'show prompt' legt ihn in der Akte ab UND druckt ihn auf das Blatt. Wähle das, wenn du später einen Sendernachweis brauchen könntest: die deutschen öffentlich-rechtlichen Sender verlangen den Prompt im Klartext, und nachträglich lässt er sich nicht wiederherstellen.",
+        "options": {
+          "hide prompt": "Prompt verbergen",
+          "show prompt": "Prompt zeigen"
+        }
+      },
+      "Preview_In_Node": {
+        "name": "Vorschau im Knoten",
+        "tooltip": "Zeigt das Vorschaubild im Knoten. Manche ComfyUI-Builds versuchen stattdessen eine Videovorschau zu laden und melden einen Fehler - dann auf 'off' stellen. Auf den Nachweis hat das keinen Einfluss.",
+        "options": {
+          "on": "an",
+          "off": "aus"
+        }
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "pdf"
+      },
+      "1": {
+        "name": "Akte"
+      }
+    }
+  },
+  "ValydaProtokollSender": {
+    "display_name": "VALYDA AI PROTOCOL · EU AI Act · Broadcast (ARD, ZDF, RTL, BBC und andere)",
+    "description": "NUR NÖTIG, wenn du an einen Sender lieferst - öffentlich-rechtlich, privat oder international (ARD, ZDF, RTL, BBC, Netflix ...). Artikel 50 gilt für jeden Sender.\n\nAusführlicher Nachweis mit Prompt, Modell-Prüfsummen, Referenzen, Szene, Zweck und Timecode - die Anlieferungsverträge verlangen sie.\n\nFür soziale Medien und das Web den Creator-Knoten nehmen.",
+    "inputs": {
+      "Production": {
+        "name": "Produktion",
+        "tooltip": "Titel der Produktion. Er hält das Projekt zusammen: alle Clips mit demselben Namen wandern in einen Ordner, und der Project-Knoten fasst sie am Ende zu einem Nachweis zusammen. Immer gleich schreiben."
+      },
+      "Scene": {
+        "name": "Szene / Sequenz",
+        "tooltip": "Bezeichnung der Einstellung, z. B. 'Szene 14 - Himmelsersatz'. Geht wörtlich in den Erklärungsbogen."
+      },
+      "Reason_for_AI_Use": {
+        "name": "Grund für den KI-Einsatz",
+        "tooltip": "Warum KI eingesetzt wurde, z. B. 'Wetterangleichung'. Geht wörtlich in den Erklärungsbogen."
+      },
+      "Disclosure_Type": {
+        "name": "Art der Kennzeichnung",
+        "tooltip": "Artikel 50 Absatz 4 EU-KI-Verordnung - deine Einschätzung, das Werkzeug entscheidet das nie für dich.\n\nDie Definition ist weit: sie erfasst Personen, Gegenstände, Orte und Ereignisse, die es in Wirklichkeit geben KÖNNTE. Ein realistisch wirkendes Auto fällt darunter, auch wenn es genau dieses Auto nie gab. Außerhalb bleibt nur, was offensichtlich unmöglich ist - Drachen, Menschen, die ohne Hilfsmittel fliegen.\n\nRealistischer Inhalt - sichtbare Kennzeichnung: Kennzeichnung erforderlich.\nKünstlerisches Werk - zurückhaltender Hinweis: die Pflicht bleibt, der Hinweis darf zurückhaltend sein, z. B. im Abspann.\nOffensichtlich fantastisch - keine Kennzeichnung: keine Pflicht.\nnicht eingestuft: nichts ist entschieden, nichts wird angekreuzt.",
+        "options": {
+          "not classified / nicht eingestuft": "nicht eingestuft",
+          "Realistic content - visible label / realistischer Inhalt": "realistischer Inhalt - sichtbare Kennzeichnung",
+          "Artistic work - discreet notice / künstlerisches Werk": "künstlerisches Werk - zurückhaltender Hinweis",
+          "Clearly fantastical - no disclosure / offensichtlich fantastisch": "offensichtlich fantastisch - keine Kennzeichnung"
+        }
+      },
+      "video": {
+        "name": "video",
+        "tooltip": "Den VIDEO-Ausgang des Speichern- oder Combine-Knotens anschließen. Video, Bild oder Ton - eines davon genügt."
+      },
+      "images": {
+        "name": "images",
+        "tooltip": "Die Ergebnisbilder anschließen."
+      },
+      "audio": {
+        "name": "audio",
+        "tooltip": "Für synthetische Stimme oder Klang. Als Vorschau dient die Wellenform."
+      },
+      "Timecode_In": {
+        "name": "Start-Timecode",
+        "tooltip": "Start-Timecode in der Sendefassung, von Hand eingetragen.\nFormat: Stunden:Minuten:Sekunden:Bilder, z. B. 00:21:48:11\nPunkte oder Kommas werden zu Doppelpunkten. Leer lassen, bis der Schnitt abgenommen ist - er bestimmt auch die Reihenfolge im Projektnachweis."
+      },
+      "Timecode_Out": {
+        "name": "End-Timecode",
+        "tooltip": "End-Timecode in der Sendefassung. Wenn gesetzt, gilt er wie eingetragen; wenn leer, wird er aus Bildrate und Bildzahl errechnet, soweit möglich."
+      },
+      "Source_Footage": {
+        "name": "Ausgangsmaterial",
+        "tooltip": "Das Werkzeug sieht nur, DASS ein Bild in den Ablauf ging - nicht, woher es stammt. Ein KI-Bild sieht für ComfyUI aus wie ein Foto.\n\n'AI-generated itself' setzt den Status auf vollständig generiert. Diese Angabe kommt von DIR und wird als solche gekennzeichnet.",
+        "options": {
+          "real footage / Realaufnahme": "Realaufnahme",
+          "AI-generated itself / selbst KI-erzeugt": "selbst KI-erzeugt",
+          "mixed / gemischt": "gemischt",
+          "not stated / nicht angegeben": "nicht angegeben"
+        }
+      },
+      "Creator": {
+        "name": "Urheber",
+        "tooltip": "Wer diese Einstellung erstellt hat."
+      },
+      "Producer": {
+        "name": "Produzent",
+        "tooltip": "Produktionsfirma. Leer gelassen steht im Dokument 'nicht angegeben' - erfunden wird nichts."
+      },
+      "Co_Producer": {
+        "name": "Co-Produzent",
+        "tooltip": "Koproduzierende Firma, falls vorhanden. Erscheint nur im Nachweis, wenn ausgefüllt."
+      },
+      "Broadcaster": {
+        "name": "Sender / Auftraggeber",
+        "tooltip": "Sender oder Auftraggeber - öffentlich-rechtlich, privat oder international; Artikel 50 gilt für jeden Sender. Nicht in der Liste? 'andere / other' wählen und den Namen darunter eintragen - jeder Auftraggeber ist möglich.\n\nDer Erklärungsbogen KI entsteht NUR bei ARD Degeto und ARD Das Erste - es ist deren Vertragsformular; die anderen Sender haben eigene Formulare, dort dient das Hauptprotokoll als Grundlage.\n\nBR Bayerischer Rundfunk · HR Hessischer Rundfunk · MDR Mitteldeutscher Rundfunk · NDR Norddeutscher Rundfunk · RB Radio Bremen · RBB Rundfunk Berlin-Brandenburg · SR Saarländischer Rundfunk · SWR Südwestrundfunk · WDR Westdeutscher Rundfunk · DW Deutsche Welle · ORF Österreichischer Rundfunk · SRF Schweizer Radio und Fernsehen",
+        "options": {
+          "andere / other": "andere"
+        }
+      },
+      "Broadcaster_Name": {
+        "name": "↳ genau · und zwar",
+        "tooltip": "Welches genau? Redaktion oder genauer Auftraggeber - 'Redaktion Fiktion', 'ARD Degeto Nord'. Nicht in der Liste? Oben 'andere / other' wählen und den Namen hier eintragen.\n\nIm Dokument steht beides als EINE Zeile: 'ARD Degeto · Redaktion Fiktion'. Pflicht nur bei 'andere / other', sonst freiwillig."
+      },
+      "Rights_Holder": {
+        "name": "Rechteinhaber",
+        "tooltip": "Rechteinhaber der PRODUKTION - nicht der in der Fußzeile genannte Rechteinhaber der Software."
+      },
+      "Output_File": {
+        "name": "Name der Ausgabedatei",
+        "tooltip": "Vollständiger Pfad der gespeicherten Datei. Nur dann bindet die Prüfsumme das Dokument an genau diese Datei."
+      },
+      "Store_Prompt": {
+        "name": "Prompt speichern",
+        "tooltip": "'show prompt' schreibt den Prompt ins Dokument - Sender verlangen das. 'hide prompt' hält ihn privat: niemand kann den Prompt lesen, aber jeder kann prüfen, dass du ihn nachträglich nicht geändert hast.",
+        "options": {
+          "show prompt / Prompt zeigen": "Prompt zeigen",
+          "hide prompt / Prompt verbergen": "Prompt verbergen"
+        }
+      },
+      "Prompt_Assignment": {
+        "name": "Prompt-Zuordnung",
+        "tooltip": "Manche Abläufe verraten nicht, welcher Text der Prompt und welcher der negative Prompt ist. Beide erscheinen dann nebeneinander im Dokument, ohne Zuordnung.\n\n'main text is the prompt': du erklärst, dass der lange Text der Prompt ist. Er wird als solcher gedruckt, gekennzeichnet als deine Angabe.",
+        "options": {
+          "automatic / automatisch": "automatisch",
+          "main text is the prompt / Haupttext ist der Prompt": "Haupttext ist der Prompt"
+        }
+      },
+      "Preview_In_Node": {
+        "name": "Vorschau im Knoten",
+        "tooltip": "Zeigt das Vorschaubild im Knoten. Manche ComfyUI-Builds versuchen stattdessen eine Videovorschau zu laden und melden einen Fehler - dann auf 'off' stellen. Auf den Nachweis hat das keinen Einfluss.",
+        "options": {
+          "on / an": "an",
+          "off / aus": "aus"
+        }
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "pdf"
+      },
+      "1": {
+        "name": "Akte"
+      }
+    }
+  },
+  "ValydaProtokollBuendeln": {
+    "display_name": "VALYDA AI PROTOCOL · EU AI Act · Project (alle Clips)",
+    "description": "Einmal am Ende der Produktion: sammelt alle Akten eines Projekts und schreibt EIN Dokument mit Bildübersicht.",
+    "inputs": {
+      "Production": {
+        "name": "Produktion",
+        "tooltip": "Die Produktion, deren Akten zu EINEM Dokument zusammengefasst werden - zur Auswahl stehen die vorhandenen Ordner unter output/valyda, neueste zuerst. Die Liste aktualisiert sich beim Klick auf den Knoten; fehlt ein frisches Projekt, im Browser Strg+F5 drücken.",
+        "options": {
+          "— latest project —": "— neuestes Projekt —"
+        }
+      },
+      "Producer": {
+        "name": "Produzent",
+        "tooltip": "Produktionsfirma. Leer gelassen: aus den Akten übernommen, wenn sie einstimmig sind, sonst 'nicht angegeben'."
+      },
+      "Co_Producer": {
+        "name": "Co-Produzent",
+        "tooltip": "Koproduzierende Firma, falls vorhanden. Leer gelassen: aus den Akten übernommen, wenn sie einstimmig sind; erscheint nur im Nachweis, wenn ausgefüllt."
+      },
+      "Rights_Holder": {
+        "name": "Rechteinhaber",
+        "tooltip": "Rechteinhaber der PRODUKTION - nicht der in der Fußzeile genannte Rechteinhaber der Software. Leer gelassen: aus den Akten übernommen, wenn sie einstimmig sind."
+      },
+      "Reference_File": {
+        "name": "Name der Bezugsdatei",
+        "tooltip": "Vollständiger Pfad der fertigen Fassung, auf die sich dieser Projektnachweis bezieht - meist die Sendefassung. Liegt die Datei vor, wird ihre Prüfsumme gebildet."
+      },
+      "Version": {
+        "name": "Fassung",
+        "tooltip": "Auf welche Fassung sich dieser Nachweis bezieht, z. B. 'final cut v3' oder 'Sendefassung R3'."
+      },
+      "Multiple_Runs": {
+        "name": "Mehrfachläufe",
+        "tooltip": "Wurde eine Einstellung mehrfach gerechnet, gibt es dafür mehrere Akten. 'newest clip per scene' behält nur die jeweils jüngste - sofern die Szene gleich geschrieben ist.",
+        "options": {
+          "keep all clips / alle behalten": "alle behalten",
+          "newest clip per scene / neuester je Szene": "neuester je Szene"
+        }
+      },
+      "Output": {
+        "name": "Ausgabe",
+        "tooltip": "Welche Fassung geschrieben wird. 'both' liefert das Creator-Blatt UND den Broadcast-Nachweis aus demselben Material.",
+        "options": {
+          "both / beide": "beide"
+        }
+      },
+      "External_1": {
+        "name": "Extern 1",
+        "tooltip": "Positionen, die AUSSERHALB von ComfyUI entstanden sind (Photoshop, Topaz, DaVinci - oder einer der Cloud-Dienste in seiner eigenen Web-App statt als Knoten). Form:\nSzene | KI-System | Zweck | Timecode | Kennzeichnung ja/nein\nBeispiel:\nSzene 2 Hafen | Kling 2.5 Pro | Establishing Shot | 00:04:12:07 | nein\nErscheint im Dokument als HAND-EINTRAG, nicht maschinell geprüft."
+      },
+      "External_2": {
+        "name": "Extern 2",
+        "tooltip": "wie External_1"
+      },
+      "External_3": {
+        "name": "Extern 3",
+        "tooltip": "wie External_1"
+      },
+      "External_4": {
+        "name": "Extern 4",
+        "tooltip": "wie External_1"
+      },
+      "External_5": {
+        "name": "Extern 5",
+        "tooltip": "wie External_1"
+      },
+      "Records_Folder": {
+        "name": "Aktenordner",
+        "tooltip": "Ausweg für Sonderfälle: Ordner mit den Akten, als relativer Unterpfad unter output/valyda (Unterordner und mehrere Ebenen sind erlaubt). Absolute Pfade, Laufwerksbuchstaben und \"..\" werden abgewiesen. Leer lassen - dann gilt die Auswahl oben."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "pdf"
+      }
+    }
+  }
+}

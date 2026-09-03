@@ -25,9 +25,6 @@ const VALYDA_NODES = new Set([
 const GRUEN = "#B5D93A";
 const DUNKEL = "#14161A";
 const MITTELPUNKT = "\u00b7";
-// Zeigt in der Feldbeschriftung nach OBEN: die Zeile ist ohne die darueber
-// unvollstaendig ("Veroeffentlicht auf Festival, und zwar Berlinale 2027").
-const PFEIL_HOCH = "\u21b3";
 
 // Optical centre of the emblem file, measured over the alpha channel
 // (0.85 centre of mass + 0.15 centre of area): 0.4014 of the height from
@@ -37,34 +34,27 @@ const EMBLEM_VERSATZ = 0.0986;
 
 const ZIELGRUPPE = {
   ValydaProtokollInternational: "web " + MITTELPUNKT + " social " + MITTELPUNKT + " festival",
-  ValydaProtokollSender: "broadcast delivery " + MITTELPUNKT + " Sender-Anlieferung",
-  ValydaProtokollBuendeln: "once at the end / einmal am Ende",
+  ValydaProtokollSender: "broadcast delivery",
+  ValydaProtokollBuendeln: "once at the end",
 };
 
 // Wofuer der Knoten da ist - muss auf den ersten Blick lesbar sein.
-// Englisch oben, Deutsch klein darunter (Pit, 01.08.); der Creator ist
-// AUSNAHMSLOS englisch und hat keine deutsche Zeile.
+// Seit der englischen Fassung (PR 3147) nur englisch, ohne deutsche Kleinzeile: der Betreuer des
+// ComfyUI-Managers verlangt fuer PR 3147 eine englische Oberflaeche. Die
+// deutschen Texte liegen in locales/de bereit - ComfyUI laedt sie heute
+// nicht (siehe locales/README.md).
 const RECHTSBEZUG = {
-  ValydaProtokollInternational:
-    { en: "Record under Article 50 EU AI Act", de: "" },
+  ValydaProtokollInternational: "Record under Article 50 EU AI Act",
   ValydaProtokollSender:
-    { en: "Record under Article 50 EU AI Act " + MITTELPUNKT + " broadcast delivery",
-      de: "Nachweis nach Artikel 50 EU-KI-Verordnung " + MITTELPUNKT + " Sender-Anlieferung" },
-  ValydaProtokollBuendeln:
-    { en: "Project protocol under Article 50 EU AI Act",
-      de: "Projektprotokoll nach Artikel 50 EU-KI-Verordnung" },
+    "Record under Article 50 EU AI Act " + MITTELPUNKT + " broadcast delivery",
+  ValydaProtokollBuendeln: "Project protocol under Article 50 EU AI Act",
 };
 
 const PLATZIERUNG = {
   ValydaProtokollInternational:
-    { en: "Place at the END of your workflow - it reads everything that leads into it",
-      de: "" },
-  ValydaProtokollSender:
-    { en: "Always at the END of your workflow",
-      de: "Immer ans ENDE des Workflows h\u00e4ngen" },
-  ValydaProtokollBuendeln:
-    { en: "Run once at the end of the production",
-      de: "Einmal am Ende der Produktion ausf\u00fchren" },
+    "Place at the END of your workflow - it reads everything that leads into it",
+  ValydaProtokollSender: "Always at the END of your workflow",
+  ValydaProtokollBuendeln: "Run once at the end of the production",
 };
 
 // Die laufende Plugin-Fassung. Sie steht an genau EINER Stelle - in
@@ -283,7 +273,7 @@ function produktion_aktualisieren(node) {
  * Die Akten-Auskunft am Buendeln-Knoten (Pit, 08.08.): zeigt, was die Akten
  * des gewaehlten Projekts fuer Producer / Co-Producer / Rights-Holder
  * liefern WUERDEN. Der Wortlaut kommt vom Server (/valyda/akten_auskunft) -
- * englische Zeile mit dem Wert, deutsche Kleinzeile ohne Wert.
+ * eine englische Zeile mit dem Wert ("de" schickt der Server seit der englischen Fassung leer).
  *
  * NUR ANZEIGE: kein Widget wird beschrieben. Der Einstimmigkeits-Abgleich
  * beim Ausfuehren rechnet weiter auf dem leeren Feld - probelauf.py wacht
@@ -324,12 +314,14 @@ async function auskunft_aktualisieren(node) {
     const en = document.createElement("div");
     en.textContent = f.en || "";
     en.style.cssText = "color:#D7DBD2;font:400 9.5px sans-serif;";
-    const de = document.createElement("div");
-    de.textContent = f.de || "";
-    de.style.cssText = "color:#5c6169;font:400 8px sans-serif;";
     block.appendChild(feld);
     block.appendChild(en);
-    block.appendChild(de);
+    if (f.de) {   // seit der englischen Fassung leer - nur fuer einen aelteren Server
+      const de = document.createElement("div");
+      de.textContent = f.de;
+      de.style.cssText = "color:#5c6169;font:400 8px sans-serif;";
+      block.appendChild(de);
+    }
     kasten.appendChild(block);
   }
   kasten.style.display = "block";
@@ -348,8 +340,8 @@ async function auskunft_aktualisieren(node) {
  *
  * Safety rules:
  *  - it only touches an INPUT whose aria-label starts with "Timecode"
- *    (covers Timecode_In and Timecode_Out, with or without the German
- *    sublabel) AND whose node card belongs to one of our two per-clip
+ *    (covers Timecode_In and Timecode_Out) AND whose node card belongs
+ *    to one of our two per-clip
  *    nodes (data-node-id lookup)
  *  - it only reformats while the caret sits at the END of the field; editing
  *    in the middle is left completely alone - a jumping caret is worse than
@@ -397,67 +389,52 @@ document.addEventListener("input", function (ev) {
 }, true);
 
 /**
- * Field labels (decision of 01.08., stage 1/2).
+ * Field labels.
  *
- * ComfyUI widgets have ONE label baseline - a second line under the field
- * name does not exist (frontend 1.47.11, NODE_WIDGET_HEIGHT=20). So the
- * German term goes into the SAME line: "Production [middle dot] Produktion".
- * Implemented via widget.label, which the frontend demonstrably respects
- * (".label||this.name" in the bundle): DISPLAY ONLY - the serialized name
- * stays English, saved workflows are untouched.
- *
- * Creator stays monolingual English; Broadcast and Project carry the German
- * term. Umlaut-free by design, the middle dot is written as an escape -
- * this file stays plain ASCII.
+ * Since the English release (PR 3147) the labels are English only. The German terms live in
+ * locales/de/nodeDefs.json - which ComfyUI does not load today, see
+ * locales/README.md. The frontend sets widget.label itself from
+ * locales/en/nodeDefs.json ("inputs.<name>.name"; measured in frontend
+ * 1.49.6, addInputWidget). This function is only the fallback for builds
+ * that leave the raw name standing: it turns "Reason_for_AI_Use" into
+ * "Reason for AI Use" and never touches a label that already differs
+ * from the raw name. DISPLAY ONLY - the serialized name stays as it is,
+ * saved workflows are untouched.
  */
-const FELD_DEUTSCH = {
-  Production: "Produktion",
-  Scene: "Szene / Sequenz",
-  Reason_for_AI_Use: "Grund f\u00fcr den KI-Einsatz",
-  Disclosure_Type: "Art der Kennzeichnung",
-  Timecode_In: "Start-Timecode",
-  Timecode_Out: "End-Timecode",
-  Source_Footage: "Ausgangsmaterial",
-  Creator: "Urheber",
-  Producer: "Produzent",
-  Co_Producer: "Co-Produzent",
-  Broadcaster: "Sender / Auftraggeber",
-  // Die Beschriftung zeigt nach OBEN: der Pfeil und "und zwar" machen
-  // unmissverstaendlich, dass die Zeile ohne die darueber unvollstaendig
-  // ist - man liest es als einen Satz (Pit, 01.08.). Als Escape, damit
-  // diese Datei reines ASCII bleibt.
-  Broadcaster_Name: PFEIL_HOCH + " genau " + MITTELPUNKT + " und zwar",
-  Published_On: "Ver\u00f6ffentlicht auf",
-  Published_On_Name: PFEIL_HOCH + " genau " + MITTELPUNKT + " und zwar",
-  Rights_Holder: "Rechteinhaber",
-  Output_File: "Name der Ausgabedatei",
-  Reference_File: "Name der Bezugsdatei",
-  Store_Prompt: "Prompt speichern",
-  Prompt_Assignment: "Prompt-Zuordnung",
-  Preview_In_Node: "Vorschau im Knoten",
-  Version: "Fassung",
-  Multiple_Runs: "Mehrfachl\u00e4ufe",
-  Output: "Ausgabe",
-  External_1: "Extern 1",
-  External_2: "Extern 2",
-  External_3: "Extern 3",
-  External_4: "Extern 4",
-  External_5: "Extern 5",
-  Records_Folder: "Aktenordner",
-};
-
 function feldbeschriftung(node) {
   const art = node?.comfyClass || node?.type;
   if (!VALYDA_NODES.has(art)) return;
-  const zweisprachig = art !== "ValydaProtokollInternational";
   for (const w of node.widgets || []) {
     if (!w || !w.name || w.name === "valyda_banner") continue;
-    const en = w.name.replace(/_/g, " ");
-    const de = FELD_DEUTSCH[w.name];
-    w.label = zweisprachig && de && de !== en
-      ? en + " " + MITTELPUNKT + " " + de
-      : en;
+    if (w.label && w.label !== w.name) continue;   // the locale's label wins
+    w.label = w.name.replace(/_/g, " ");
   }
+}
+
+/**
+ * Output labels of LOADED workflows.
+ *
+ * The frontend translates output names from locales/en/nodeDefs.json
+ * ("outputs.<index>.name") when a node is created. A workflow saved under
+ * an older release, however, carries the label of that day inside the file
+ * ("akte" on the Broadcast node), and configure() restores that saved label
+ * - the locale never gets a say. Measured on 03.09. in saved workflows and
+ * in frontend 1.49.6 (configure keeps name, type, shape and localized_name
+ * of the saved slot). This fallback relabels exactly that one slot.
+ * DISPLAY ONLY - the slot's name and its links are untouched.
+ */
+const AUSGANG_ANZEIGE = { akte: "record" };
+
+function ausgangsbeschriftung(node) {
+  const art = node?.comfyClass || node?.type;
+  if (!VALYDA_NODES.has(art)) return;
+  for (const o of node.outputs || []) {
+    const neu = o && AUSGANG_ANZEIGE[o.name];
+    if (!neu) continue;
+    if (!o.label || o.label === o.name) o.label = neu;
+    if (!o.localized_name || o.localized_name === o.name) o.localized_name = neu;
+  }
+  node.setDirtyCanvas?.(true, true);
 }
 
 /** Builds the banner element: emblem on the left, wordmark, audience on the right. */
@@ -482,8 +459,8 @@ function banner(nodeName) {
     "height:18px;display:block;flex:0 0 auto;position:relative;top:2px;";
   bild.onerror = () => { bild.style.display = "none"; };
 
-  // Der Name (Pit, 01.08.): AI PROTOCOL, darunter klein KI-Protokoll -
-  // ausser im Creator, der AUSNAHMSLOS englisch ist.
+  // Der Name (Pit, 01.08.): AI PROTOCOL. Die deutsche Kleinzeile
+  // "KI-Protokoll" ist seit der englischen Fassung weg - alle drei Knoten sind englisch.
   const wort = document.createElement("span");
   wort.style.cssText = "display:flex;flex-direction:column;flex:1 1 auto;";
   const wortEn = document.createElement("span");
@@ -491,13 +468,6 @@ function banner(nodeName) {
   wortEn.style.cssText =
     "color:#F2F4F0;font:600 11px sans-serif;letter-spacing:1.4px;";
   wort.appendChild(wortEn);
-  if (nodeName !== "ValydaProtokollInternational") {
-    const wortDe = document.createElement("span");
-    wortDe.textContent = "KI-Protokoll";
-    wortDe.style.cssText =
-      "color:#7E868E;font:400 8px sans-serif;letter-spacing:.4px;margin-top:1px;";
-    wort.appendChild(wortDe);
-  }
 
   const ziel = document.createElement("span");
   ziel.textContent = ZIELGRUPPE[nodeName] || "";
@@ -514,33 +484,19 @@ function banner(nodeName) {
   kopf.appendChild(ziel);
   kopf.appendChild(fassung);
 
-  // Zweite Zeile: wofuer das Ganze da ist - englisch, darunter klein deutsch.
-  const bezug = RECHTSBEZUG[nodeName] || { en: "", de: "" };
+  // Zweite Zeile: wofuer das Ganze da ist.
   const zweck = document.createElement("div");
   zweck.style.cssText =
     "background:" + DUNKEL + ";color:#D7DBD2;font:600 10px sans-serif;" +
     "padding:6px 10px 3px 10px;box-sizing:border-box;";
-  zweck.textContent = bezug.en;
-  if (bezug.de) {
-    const zweckDe = document.createElement("div");
-    zweckDe.textContent = bezug.de;
-    zweckDe.style.cssText = "color:#7E868E;font:400 8.5px sans-serif;";
-    zweck.appendChild(zweckDe);
-  }
+  zweck.textContent = RECHTSBEZUG[nodeName] || "";
 
-  // Dritte Zeile: wohin der Knoten gehoert - englisch, darunter klein deutsch.
-  const platz = PLATZIERUNG[nodeName] || { en: "", de: "" };
+  // Dritte Zeile: wohin der Knoten gehoert.
   const ort = document.createElement("div");
   ort.style.cssText =
     "background:" + DUNKEL + ";color:#8b9098;font:400 9px sans-serif;" +
     "padding:0 10px 7px 10px;border-radius:0 0 5px 5px;box-sizing:border-box;";
-  ort.textContent = platz.en;
-  if (platz.de) {
-    const ortDe = document.createElement("div");
-    ortDe.textContent = platz.de;
-    ortDe.style.cssText = "color:#5c6169;font:400 8px sans-serif;";
-    ort.appendChild(ortDe);
-  }
+  ort.textContent = PLATZIERUNG[nodeName] || "";
 
   // gruene Trennlinie erst unter dem ganzen Kopfblock
   const linie = document.createElement("div");
@@ -612,6 +568,7 @@ app.registerExtension({
       try { node.previewMediaType = "image"; } catch (e) { /* ignore */ }
 
       feldbeschriftung(node);
+      ausgangsbeschriftung(node);
       const el = banner(art);
       node.addDOMWidget("valyda_banner", "valyda", el, {
         serialize: false,
@@ -652,6 +609,11 @@ app.registerExtension({
     } catch (e) {
       console.warn("[VALYDA] banner could not be attached:", e);
     }
+  },
+
+  /** Loaded workflow: the saved slot label wins over the locale - relabel ours. */
+  async loadedGraphNode(node) {
+    try { ausgangsbeschriftung(node); } catch (e) { /* ignore */ }
   },
 
   async beforeRegisterNodeDef(nodeType, nodeData) {
@@ -702,24 +664,17 @@ app.registerExtension({
           kopfk.appendChild(uhr);
         }
         teile.ablage.appendChild(kopfk);
-        if (art !== "ValydaProtokollInternational") {
-          const kopfd = document.createElement("div");
-          kopfd.textContent = "Protokoll gespeichert";
-          kopfd.style.cssText = "color:#8b9098;font:400 8.5px sans-serif;" +
-                                "margin-bottom:3px;";
-          teile.ablage.appendChild(kopfd);
-        }
 
         doks.forEach((dok, i) => {
           const datei = dok.datei || "";
-          const englisch = art === "ValydaProtokollInternational";
           // Welches Dokument ist das? Aus dem Dateinamen abgelesen
           // (VALYDA-AI-PROTOCOL_Creator/_Broadcast, ..._Erklaerungsbogen-KI;
           // der PROJECT_-Vorsatz des Project-Knotens stoert die Teilstring-
           // Suche nicht, geprueft 09.08.).
-          let beschriftung = "Broadcast Protocol " + MITTELPUNKT + " Sender-Protokoll";
+          let beschriftung = "Broadcast Protocol";
           if (/Erklaerungsbogen-KI/i.test(datei)) {
-            beschriftung = "Erkl\u00e4rungsbogen KI";
+            // ARD Degeto's own form keeps its German proper name.
+            beschriftung = "ARD declaration form (Erkl\u00e4rungsbogen KI)";
           } else if (/Creator/i.test(datei)) {
             beschriftung = "Creator Protocol";
           }
@@ -742,10 +697,7 @@ app.registerExtension({
           d.textContent = datei;
           d.style.cssText = "color:#E4E9E0;font:600 9.5px monospace;" +
                             "word-break:break-all;margin-top:2px;cursor:pointer;";
-          d.title = englisch
-            ? "Click to open the document in the browser"
-            : "Click to open in the browser " + MITTELPUNKT
-              + " im Browser \u00f6ffnen";
+          d.title = "Click to open the document in the browser";
           d.onclick = () => dok_oeffnen(dok);
           zeile.appendChild(d);
 
@@ -761,10 +713,7 @@ app.registerExtension({
             "flex:1 1 auto;padding:5px 8px;border-radius:4px;cursor:pointer;" +
             "background:" + GRUEN + ";color:" + DUNKEL + ";" +
             "font:700 10px sans-serif;text-align:center;letter-spacing:.05em;";
-          oeffnen.title = englisch
-            ? "Fetches the document into the browser"
-            : "Fetches the document into the browser " + MITTELPUNKT
-              + " holt es \u00fcber ComfyUI in den Browser";
+          oeffnen.title = "Fetches the document into the browser";
           oeffnen.onclick = () => dok_oeffnen(dok);
           knopfzeile.appendChild(oeffnen);
 
@@ -779,9 +728,7 @@ app.registerExtension({
               "flex:0 0 auto;padding:5px 9px;border:1px solid #4a5058;" +
               "border-radius:4px;color:#c8e08a;font:600 9.5px sans-serif;" +
               "text-align:center;cursor:pointer;background:#22262b;";
-            ordner.title = englisch
-              ? "Copy the file path"
-              : "Copy the file path " + MITTELPUNKT + " Dateipfad kopieren";
+            ordner.title = "Copy the file path";
             // Die Rueckmeldung folgt dem WIRKLICHEN Ergebnis. writeText gibt
             // ein Versprechen zurueck: weist der Browser das Kopieren ab,
             // kommt die Ablehnung erst spaeter und liefe an einem blossen
@@ -792,8 +739,8 @@ app.registerExtension({
             // (ohne sicheren Kontext gibt es navigator.clipboard gar nicht)
             // und die spaete Ablehnung.
             ordner.onclick = () => {
-              const gut     = englisch ? "Copied"       : "Kopiert";
-              const schlecht = englisch ? "Not possible" : "Geht nicht";
+              const gut = "Copied";
+              const schlecht = "Not possible";
               const sagen = (wort) => {
                 ordner.textContent = wort;
                 setTimeout(() => { ordner.textContent = "Copy path"; }, 1200);
@@ -826,10 +773,7 @@ app.registerExtension({
         // etwas dauert, sondern weil daneben eine zweite Datei liegt.
         // Reine Anzeige, kein Bedienelement.
         const merk = document.createElement("div");
-        merk.textContent = (art === "ValydaProtokollInternational")
-          ? "Every run writes a NEW file - open the one named above."
-          : "Every run writes a NEW file " + MITTELPUNKT
-            + " jeder Lauf schreibt eine NEUE Datei";
+        merk.textContent = "Every run writes a NEW file - open the one named above.";
         merk.style.cssText = "color:#8b9098;font:400 8px sans-serif;" +
                              "margin-top:3px;font-style:italic;";
         teile.ablage.appendChild(merk);
@@ -839,10 +783,7 @@ app.registerExtension({
         // Klick auf das Vorschaubild oeffnet das Hauptdokument.
         if (teile.vorschau) {
           teile.vorschau.style.cursor = "pointer";
-          teile.vorschau.title = (art === "ValydaProtokollInternational")
-            ? "Click to open the protocol"
-            : "Click to open the protocol " + MITTELPUNKT
-              + " Protokoll \u00f6ffnen";
+          teile.vorschau.title = "Click to open the protocol";
           teile.vorschau.onclick = () => dok_oeffnen(doks[0]);
         }
       }
@@ -900,16 +841,7 @@ app.registerExtension({
       ctx.fillText("AI PROTOCOL", x, -titleHeight * 0.3);
       x += ctx.measureText("AI PROTOCOL").width + 8;
       ctx.letterSpacing = "0px";
-      // darunter ist im Titelband kein Platz - klein daneben, gemessen
-      // angesetzt; der Creator ist AUSNAHMSLOS englisch
-      if (art !== "ValydaProtokollInternational") {
-        ctx.font = Math.round(titleHeight * 0.3) + "px sans-serif";
-        ctx.fillStyle = "#7E868E";
-        ctx.fillText("KI-Protokoll", x, -titleHeight * 0.3);
-        x += ctx.measureText("KI-Protokoll").width + 12;
-      } else {
-        x += 4;
-      }
+      x += 4;
       if (roh) {
         ctx.font = Math.round(titleHeight * 0.36) + "px sans-serif";
         ctx.fillStyle = "#98A0A8";
@@ -934,6 +866,7 @@ app.registerExtension({
       // also on the canvas path of older builds - litegraph draws
       // w.label || w.name, so the same mechanism works there
       try { feldbeschriftung(this); } catch (e) { /* ignore */ }
+      try { ausgangsbeschriftung(this); } catch (e) { /* ignore */ }
       return r;
     };
     try { nodeType.prototype.previewMediaType = "image"; } catch (e) { /* ignore */ }

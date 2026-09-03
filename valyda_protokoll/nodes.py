@@ -821,22 +821,22 @@ _PUBLISHED_ON_TOOLTIP = (
     "Where this clip is published. Delivering to a broadcaster? Use the "
     "Broadcast node instead - this node stores the prompt as a checksum "
     "by default, so a broadcaster record would be incomplete.\n\n"
-    "Jede Rubrik hat ihr eigenes 'andere' - f\u00fcr eine Plattform, Seite "
-    "oder Auswertung, die hier nicht steht. Das letzte 'other / sonstiges' "
-    "ist f\u00fcr alles, was in keine der drei Rubriken passt (Intranet-"
-    "Schulung, Firmenpr\u00e4sentation, Ausschreibungsbeitrag).\n\n"
-    "Der Vorsatz (Social/Web/Auswertung) gliedert nur die Liste - in der Akte "
-    "steht allein der Teil dahinter.")
+    "Each category has its own 'andere / other' entry - for a platform, "
+    "site or release that is not listed. The final 'other / sonstiges' is "
+    "for anything that fits none of the three categories (intranet "
+    "training, company presentation, competition entry).\n\n"
+    "The prefix (Social / Web / Auswertung = release) only structures the "
+    "list - the record holds only the part after it.")
 
 _PUBLISHED_ON_OTHER_TOOLTIP = (
-    "Welches genau?\n"
+    "Which one exactly?\n"
     "   Auswertung \u00b7 Festival        ->  Berlinale 2027\n"
     "   Social \u00b7 andere Plattform    ->  Mastodon\n"
     "   Web \u00b7 Website / own site     ->  rebellion-pictures.de\n"
-    "   Social \u00b7 YouTube             ->  Kanal Rebellion Docs (freiwillig)\n"
-    "\nBei allen 'andere'-Eintr\u00e4gen und bei Festival, Kino, Ausstellung, "
-    "Messe, Website und Podcast n\u00f6tig. Bei benannten Plattformen "
-    "freiwillig. Im Dokument steht beides als EINE Zeile: "
+    "   Social \u00b7 YouTube             ->  Rebellion Docs channel (optional)\n"
+    "\nRequired for every 'andere / other' entry and for festival, cinema, "
+    "exhibition, trade show, website and podcast. Optional for named "
+    "platforms. The document shows both as ONE line: "
     "'Festival \u00b7 Berlinale 2027'.")
 
 
@@ -866,10 +866,9 @@ def _veroeffentlichung_aufloesen(auswahl: str, name: str) -> str:
     return eintrag or name
 
 _BROADCASTER_TOOLTIP = (
-    "Broadcaster or client - public, private or international; Article 50 "
-    "applies to every broadcaster. Not listed? Choose 'andere / other' and "
-    "type the name below - jeder Auftraggeber ist möglich. / Nicht in der "
-    "Liste? 'andere / other' wählen und den Namen darunter eintragen.\n\n"
+    "Broadcaster or client - public service, private or international; "
+    "Article 50 applies to every broadcaster. Not listed? Choose "
+    "'andere / other' and type the name below - any client is possible.\n\n"
     "The declaration form (Erklärungsbogen KI) is generated ONLY for ARD "
     "Degeto and ARD Das Erste - it is their contract form; the other "
     "broadcasters have their own paperwork, there the main protocol is the "
@@ -878,18 +877,14 @@ _BROADCASTER_TOOLTIP = (
     "Rundfunk · NDR Norddeutscher Rundfunk · RB Radio Bremen · RBB Rundfunk "
     "Berlin-Brandenburg · SR Saarländischer Rundfunk · SWR Südwestrundfunk · "
     "WDR Westdeutscher Rundfunk · DW Deutsche Welle · ORF Österreichischer "
-    "Rundfunk · SRF Schweizer Radio und Fernsehen\n\n"
-    "Bei ARD Degeto und ARD Das Erste entsteht zusätzlich der "
-    "Erklärungsbogen KI - das Formular aus dem Anlieferungsvertrag, bereits "
-    "ausgefüllt. Andere Sender haben eigene Formulare; dort dient das "
-    "Hauptprotokoll als Grundlage.")
+    "Rundfunk · SRF Schweizer Radio und Fernsehen")
 
 _BROADCASTER_OTHER_TOOLTIP = (
-    "Welches genau? Redaktion oder genauer Auftraggeber - 'Redaktion "
-    "Fiktion', 'ARD Degeto Nord'. Nicht in der Liste? 'andere / other' "
-    "w\u00e4hlen und den Namen hier eintragen.\n\n"
-    "Im Dokument steht beides als EINE Zeile: 'ARD Degeto \u00b7 Redaktion "
-    "Fiktion'. Pflicht nur bei 'andere / other', sonst freiwillig.")
+    "Which one exactly? Editorial department or the precise client - "
+    "'Redaktion Fiktion', 'ARD Degeto Nord'. Not listed? Choose "
+    "'andere / other' above and type the name here.\n\n"
+    "The document shows both as ONE line: 'ARD Degeto \u00b7 Redaktion "
+    "Fiktion'. Required only with 'andere / other', otherwise optional.")
 
 
 def _broadcaster_aufloesen(auswahl: str, freitext: str) -> str:
@@ -993,10 +988,7 @@ class ValydaProtokollInternational:
                      "tooltip": "By default the prompt is hidden: only its checksum is "
                                 "stored - your prompt stays private and is not printed. "
                                 "Hidden means: nobody can read the prompt, but anyone "
-                                "can verify that you did not change it afterwards. / "
-                                "Verborgen heißt: niemand kann den Prompt lesen, aber "
-                                "jeder kann prüfen, dass du ihn nachträglich nicht "
-                                "geändert hast.\n\n"
+                                "can verify that you did not change it afterwards.\n\n"
                                 "'show prompt' stores it in the record AND prints it on "
                                 "the sheet. Choose it if you may later need a "
                                 "broadcaster record: German public broadcasters require "
@@ -1192,18 +1184,13 @@ class ValydaProtokollSender:
                                "holder named in the footer."}),
                 "Output_File": ("STRING", {"default": "",
                     "tooltip": "Full path of the saved file. Only then does the checksum "
-                               "bind the record to that exact file. / Vollständiger Pfad "
-                               "der gespeicherten Datei. Nur dann bindet die Prüfsumme "
-                               "das Dokument an genau diese Datei."}),
+                               "bind the record to that exact file."}),
                 "Store_Prompt": (PROMPT_ZWEISPRACHIG,
                     {"default": "show prompt / Prompt zeigen",
                      "tooltip": "'show prompt' writes the prompt into the document - "
                                 "broadcasters require it. 'hide prompt' keeps it "
                                 "private: nobody can read the prompt, but anyone can "
-                                "verify that you did not change it afterwards. / "
-                                "Verborgen heißt: niemand kann den Prompt lesen, aber "
-                                "jeder kann prüfen, dass du ihn nachträglich nicht "
-                                "geändert hast."}),
+                                "verify that you did not change it afterwards."}),
                 "Prompt_Assignment": (ZUORDNUNG_ZWEISPRACHIG,
                     {"default": "automatic / automatisch",
                      "tooltip": "Some workflows do not reveal which text is the prompt and "
@@ -1228,9 +1215,7 @@ class ValydaProtokollSender:
     CATEGORY = "VALYDA"
     DESCRIPTION = ("ONLY NEEDED if you deliver to a broadcaster - public, private "
                    "or international (ARD, ZDF, RTL, BBC, Netflix ...). Article 50 "
-                   "applies to every broadcaster.\n"
-                   "Für die Anlieferung an jeden Sender - öffentlich-rechtlich, "
-                   "privat, international.\n\n"
+                   "applies to every broadcaster.\n\n"
                    "Detailed record with prompt, model checksums, references, "
                    "scene, reason and timecode - the delivery contracts require "
                    "them.\n\nFor social media and the web, use the Creator node.")
@@ -1409,8 +1394,10 @@ def _akten_auskunft_felder(akten: List[Dict[str, Any]]) -> Dict[str, Dict[str, s
     Wahrheit und rechnet weiter auf dem leeren Feld. probelauf.py wacht
     darueber, dass Auskunft und Uebernahme nicht auseinanderlaufen.
 
-    Wortlaut (Pit, 08.08.): englische Zeile traegt den Wert, deutsche
-    Kleinzeile ohne Wert.
+    Wortlaut (Pit, 08.08.): die englische Zeile traegt den Wert. Die
+    deutsche Kleinzeile ist LEER, seit die Oberflaeche englisch ist
+    (Bedingung des Manager-Betreuers fuer PR 3147). Der Schluessel "de"
+    bleibt, damit valyda.js und die Pruefstrecke nichts Neues lernen muessen.
     """
     from collections import Counter
     raus: Dict[str, Dict[str, str]] = {}
@@ -1422,21 +1409,23 @@ def _akten_auskunft_felder(akten: List[Dict[str, Any]]) -> Dict[str, Dict[str, s
         if not zaehler:
             raus[widget] = {"stand": "leer",
                             "en": "Records: no entry",
-                            "de": "Akten: keine Angabe"}
+                            "de": ""}
         elif len(zaehler) == 1:
             raus[widget] = {"stand": "einstimmig",
                             "en": "Records agree: %s" % next(iter(zaehler)),
-                            "de": "Akten einstimmig"}
+                            "de": ""}
         else:
             # dieselbe Reihung wie _aus_akten_aufzaehlen: haeufigster zuerst,
-            # hoechstens drei, dann "und N weitere" (Waechter in probelauf.py)
+            # hoechstens drei, dann "and N more" - englisch, denn das hier ist
+            # Oberflaeche; das Dokument sagt weiter "und N weitere"
+            # (Waechter in probelauf.py)
             haeufigste = sorted(zaehler.items(), key=lambda kv: (-kv[1], kv[0]))
             teile = ["%s (%d)" % (wert, anzahl) for wert, anzahl in haeufigste[:3]]
             if len(haeufigste) > 3:
-                teile.append("und %d weitere" % (len(haeufigste) - 3))
+                teile.append("and %d more" % (len(haeufigste) - 3))
             raus[widget] = {"stand": "uneinig",
                             "en": "Records differ: %s" % ", ".join(teile),
-                            "de": "Akten uneinig"}
+                            "de": ""}
     return raus
 
 
@@ -1447,7 +1436,14 @@ KEIN_PROJEKT = "kein Projekt gefunden"
 #: built at load time is structurally at a disadvantage. This entry is
 #: resolved AT RUN TIME on the server: there the folder state is always
 #: current - no reloading, no cache, no Ctrl+F5.
-NEUESTES_PROJEKT = "— neuestes Projekt —"
+#:
+#: English wording since 03.09.2026 (Pit's decision) - allowed for THIS value
+#: only: it never reaches a record or a PDF (run() replaces it by the folder
+#: name before anything is written), it is compared only in run() and in
+#: /valyda/akten_auskunft, and valyda.js resets an unknown saved value to the
+#: first entry when a workflow loads. Every other dropdown value stays as it
+#: is - see pruefung/sprache.py.
+NEUESTES_PROJEKT = "— latest project —"
 
 #: The guidance for the state "no project folder yet". ONE wording for
 #: three places: the two run-time errors in Buendeln.run and the hint the
@@ -1548,7 +1544,7 @@ class ValydaProtokollBuendeln:
 
     @classmethod
     def INPUT_TYPES(cls):
-        # "neuestes Projekt" always stands first and is the default - the list
+        # "latest project" always stands first and is the default - the list
         # behind it is mere convenience for deliberately picking an older
         # project, no longer a prerequisite.
         ordner = [NEUESTES_PROJEKT] + _projektordner()
@@ -1589,13 +1585,10 @@ class ValydaProtokollBuendeln:
                 "Reference_File": ("STRING", {"default": "",
                     "tooltip": "Full path of the final master this record refers to - "
                                "usually the broadcast cut. If the file exists, its "
-                               "checksum is taken. / Vollständiger Pfad der fertigen "
-                               "Fassung, auf die sich dieses Projektprotokoll bezieht - "
-                               "meist die Sendefassung. Liegt die Datei vor, wird ihre "
-                               "Prüfsumme gebildet."}),
+                               "checksum is taken."}),
                 "Version": ("STRING", {"default": "",
-                    "tooltip": "Which cut this record refers to, e.g. 'final cut v3' / "
-                               "'Sendefassung R3'."}),
+                    "tooltip": "Which cut this record refers to, e.g. 'final cut v3' or "
+                               "'broadcast cut R3'."}),
                 "Multiple_Runs": (["keep all clips / alle behalten",
                                    "newest clip per scene / neuester je Szene"],
                     {"default": "keep all clips / alle behalten",
@@ -1649,10 +1642,8 @@ class ValydaProtokollBuendeln:
         # result unchanged and does not run it a second time - although new
         # records may have arrived in the folder meanwhile.
         return float("NaN")
-    DESCRIPTION = ("Einmal am Ende der Produktion: sammelt alle Akten eines Projekts und "
-                   "schreibt EIN Protokoll mit Bilduebersicht.\n\n"
-                   "Once at the end: collects all records of a Project and writes ONE "
-                   "document with a contact sheet.")
+    DESCRIPTION = ("Once at the end of the production: collects all records of a "
+                   "project and writes ONE document with a contact sheet.")
 
     def run(self, Production, Producer="",
             Multiple_Runs="keep all clips / alle behalten",
@@ -2137,7 +2128,7 @@ try:  # only present inside ComfyUI
         des Ausgabeordners zurueck - keine Pfade, nichts wird geschrieben.
 
         "auswahl" ist die fertige Liste fuer das Auswahlfeld (mit dem
-        "neuestes Projekt"-Eintrag vorn) - so muss die Oberflaeche den
+        "latest project"-Eintrag vorn) - so muss die Oberflaeche den
         Wortlaut des Eintrags nicht kennen.
         """
         projekte = _projektordner()

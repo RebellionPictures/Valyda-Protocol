@@ -1,0 +1,301 @@
+{
+  "ValydaProtokollInternational": {
+    "display_name": "VALYDA AI PROTOCOL · EU AI Act · Creator (web, social, festival)",
+    "description": "USE THIS ONE if you publish on the web, social media or at festivals.\n\nOne page under Article 50 of the EU AI Act. Choose the Disclosure type, press run, done. Everything else - model, checksums, prompt, source - is read from the workflow automatically and kept in the record file.\n\nThe prompt is printed on the page only if Store_Prompt is set to 'show prompt'; by default it stays hidden and only its checksum appears.",
+    "inputs": {
+      "video": {
+        "name": "video",
+        "tooltip": "Connect the VIDEO output of your save/combine node. Video, image or audio - one of them is enough."
+      },
+      "images": {
+        "name": "images",
+        "tooltip": "Connect your result images."
+      },
+      "audio": {
+        "name": "audio",
+        "tooltip": "For synthetic voice or sound. A waveform is used as the preview."
+      },
+      "Production": {
+        "name": "Production",
+        "tooltip": "Groups clips of the same work into one folder. Use the exact same spelling everywhere."
+      },
+      "Scene": {
+        "name": "Scene",
+        "tooltip": "Scene or shot designation, e.g. 'Scene 14 - sky replacement'"
+      },
+      "Reason_for_AI_Use": {
+        "name": "Reason for AI Use",
+        "tooltip": "Why AI was used in this shot, e.g. 'weather match to the adjacent scene'"
+      },
+      "Disclosure_Type": {
+        "name": "Disclosure Type",
+        "tooltip": "The one decision this node asks of you.\n\nArticle 50 (4) EU AI Act - your assessment, the tool never decides this for you.\n\nThe definition is broad: it covers persons, objects, places and events that COULD exist in reality. A realistic-looking car falls under it even if that exact car never existed. Only what is obviously impossible stays outside - dragons, people flying unaided.\n\nRealistic content - visible label: disclosure required.\nArtistic work - discreet notice: the duty remains, but the notice may be discreet, e.g. in the credits.\nClearly fantastical - no disclosure: no obligation.\nnot classified: nothing is decided, nothing will be ticked."
+      },
+      "Timecode_In": {
+        "name": "Timecode In",
+        "tooltip": "Start timecode in the final cut, entered by hand.\nFormat: hours:minutes:seconds:frames, e.g. 00:21:48:11\nDots or commas are turned into colons. Leave empty until the edit is locked."
+      },
+      "Timecode_Out": {
+        "name": "Timecode Out",
+        "tooltip": "End timecode in the final cut. If set, it is used as given; if empty, it is calculated from frame rate and frame count where possible."
+      },
+      "Source_Footage": {
+        "name": "Source Footage",
+        "tooltip": "The tool only sees THAT an image entered the workflow - not where it came from. An AI image looks like a photo to ComfyUI.\n\n'AI-generated itself' sets the status to fully generated. This statement comes from YOU and is marked as such."
+      },
+      "Creator": {
+        "name": "Creator",
+        "tooltip": "Your name or e-mail. Appears on the record."
+      },
+      "Producer": {
+        "name": "Producer",
+        "tooltip": "Production company. Left empty: 'not stated'."
+      },
+      "Co_Producer": {
+        "name": "Co-Producer",
+        "tooltip": "Co-producing company, if any. Appears on the record only when filled in."
+      },
+      "Published_On": {
+        "name": "Published On",
+        "tooltip": "Where this clip is published. Delivering to a broadcaster? Use the Broadcast node instead - this node stores the prompt as a checksum by default, so a broadcaster record would be incomplete.\n\nEach category has its own 'andere / other' entry - for a platform, site or release that is not listed. The final 'other / sonstiges' is for anything that fits none of the three categories (intranet training, company presentation, competition entry).\n\nThe prefix (Social / Web / Auswertung = release) only structures the list - the record holds only the part after it.",
+        "options": {
+          "Social · andere Plattform / other platform": "Social · other platform",
+          "Web · andere Seite / other site": "Web · other site",
+          "Auswertung · Festival": "Release · Festival",
+          "Auswertung · Kino / theatrical release": "Release · Theatrical release",
+          "Auswertung · Ausstellung / exhibition": "Release · Exhibition",
+          "Auswertung · Messe / trade show": "Release · Trade show",
+          "Auswertung · andere Auswertung / other release": "Release · other release",
+          "other / sonstiges": "other (none of the above)"
+        }
+      },
+      "Published_On_Name": {
+        "name": "Published On (which one)",
+        "tooltip": "Which one exactly?\n   Auswertung · Festival        ->  Berlinale 2027\n   Social · andere Plattform    ->  Mastodon\n   Web · Website / own site     ->  rebellion-pictures.de\n   Social · YouTube             ->  Rebellion Docs channel (optional)\n\nRequired for every 'andere / other' entry and for festival, cinema, exhibition, trade show, website and podcast. Optional for named platforms. The document shows both as ONE line: 'Festival · Berlinale 2027'."
+      },
+      "Rights_Holder": {
+        "name": "Rights Holder",
+        "tooltip": "Rights holder of the PRODUCTION, not of this software."
+      },
+      "Output_File": {
+        "name": "Output File",
+        "tooltip": "Full path of the saved file. Only then does the checksum bind the record to that exact file."
+      },
+      "Label_Wording": {
+        "name": "Label Wording",
+        "tooltip": "Plain-language label shown to the viewer. Vague wording like 'enhanced media' fails the clarity test."
+      },
+      "Store_Prompt": {
+        "name": "Store Prompt",
+        "tooltip": "By default the prompt is hidden: only its checksum is stored - your prompt stays private and is not printed. Hidden means: nobody can read the prompt, but anyone can verify that you did not change it afterwards.\n\n'show prompt' stores it in the record AND prints it on the sheet. Choose it if you may later need a broadcaster record: German public broadcasters require the prompt in plain text, and it cannot be recovered afterwards."
+      },
+      "Preview_In_Node": {
+        "name": "Preview In Node",
+        "tooltip": "Shows the preview image inside the node. Some ComfyUI builds try to load a video preview instead and report an error - switch to 'off' then. It does not affect the record."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "pdf"
+      },
+      "1": {
+        "name": "record"
+      }
+    }
+  },
+  "ValydaProtokollSender": {
+    "display_name": "VALYDA AI PROTOCOL · EU AI Act · Broadcast (ARD, ZDF, RTL, BBC and others)",
+    "description": "ONLY NEEDED if you deliver to a broadcaster - public, private or international (ARD, ZDF, RTL, BBC, Netflix ...). Article 50 applies to every broadcaster.\n\nDetailed record with prompt, model checksums, references, scene, reason and timecode - the delivery contracts require them.\n\nFor social media and the web, use the Creator node.",
+    "inputs": {
+      "Production": {
+        "name": "Production",
+        "tooltip": "Title of the production. It holds the project together: all clips with the same name go into one folder, and the Project node combines them into one record at the end. Always spell it identically."
+      },
+      "Scene": {
+        "name": "Scene",
+        "tooltip": "Designation of the shot, e.g. 'Scene 14 - sky replacement'. Goes verbatim into the declaration form."
+      },
+      "Reason_for_AI_Use": {
+        "name": "Reason for AI Use",
+        "tooltip": "Why AI was used, e.g. 'weather match'. Goes verbatim into the declaration form."
+      },
+      "Disclosure_Type": {
+        "name": "Disclosure Type",
+        "tooltip": "Article 50 (4) EU AI Act - your assessment, the tool never decides this for you.\n\nThe definition is broad: it covers persons, objects, places and events that COULD exist in reality. A realistic-looking car falls under it even if that exact car never existed. Only what is obviously impossible stays outside - dragons, people flying unaided.\n\nRealistic content - visible label: disclosure required.\nArtistic work - discreet notice: the duty remains, but the notice may be discreet, e.g. in the credits.\nClearly fantastical - no disclosure: no obligation.\nnot classified: nothing is decided, nothing will be ticked.",
+        "options": {
+          "not classified / nicht eingestuft": "not classified",
+          "Realistic content - visible label / realistischer Inhalt": "Realistic content - visible label",
+          "Artistic work - discreet notice / künstlerisches Werk": "Artistic work - discreet notice",
+          "Clearly fantastical - no disclosure / offensichtlich fantastisch": "Clearly fantastical - no disclosure"
+        }
+      },
+      "video": {
+        "name": "video",
+        "tooltip": "Connect the VIDEO output of your save/combine node. Video, image or audio - one of them is enough."
+      },
+      "images": {
+        "name": "images",
+        "tooltip": "Connect your result images."
+      },
+      "audio": {
+        "name": "audio",
+        "tooltip": "For synthetic voice or sound. A waveform is used as the preview."
+      },
+      "Timecode_In": {
+        "name": "Timecode In",
+        "tooltip": "Start timecode in the broadcast cut, entered by hand.\nFormat: hours:minutes:seconds:frames, e.g. 00:21:48:11\nDots or commas are turned into colons. Leave empty until the edit is locked - it also sets the order in the project record."
+      },
+      "Timecode_Out": {
+        "name": "Timecode Out",
+        "tooltip": "End timecode in the broadcast cut. If set, it is used as given; if empty, it is calculated from frame rate and frame count where possible."
+      },
+      "Source_Footage": {
+        "name": "Source Footage",
+        "tooltip": "The tool only sees THAT an image entered the workflow - not where it came from. An AI image looks like a photo to ComfyUI.\n\n'AI-generated itself' sets the status to fully generated. This statement comes from YOU and is marked as such.",
+        "options": {
+          "real footage / Realaufnahme": "real footage",
+          "AI-generated itself / selbst KI-erzeugt": "AI-generated itself",
+          "mixed / gemischt": "mixed",
+          "not stated / nicht angegeben": "not stated"
+        }
+      },
+      "Creator": {
+        "name": "Creator",
+        "tooltip": "Who created this shot."
+      },
+      "Producer": {
+        "name": "Producer",
+        "tooltip": "Production company. Left empty, the document says 'not stated' - nothing is invented."
+      },
+      "Co_Producer": {
+        "name": "Co-Producer",
+        "tooltip": "Co-producing company, if any. Appears on the record only when filled in."
+      },
+      "Broadcaster": {
+        "name": "Broadcaster",
+        "tooltip": "Broadcaster or client - public service, private or international; Article 50 applies to every broadcaster. Not listed? Choose 'andere / other' and type the name below - any client is possible.\n\nThe declaration form (Erklärungsbogen KI) is generated ONLY for ARD Degeto and ARD Das Erste - it is their contract form; the other broadcasters have their own paperwork, there the main protocol is the basis.\n\nBR Bayerischer Rundfunk · HR Hessischer Rundfunk · MDR Mitteldeutscher Rundfunk · NDR Norddeutscher Rundfunk · RB Radio Bremen · RBB Rundfunk Berlin-Brandenburg · SR Saarländischer Rundfunk · SWR Südwestrundfunk · WDR Westdeutscher Rundfunk · DW Deutsche Welle · ORF Österreichischer Rundfunk · SRF Schweizer Radio und Fernsehen",
+        "options": {
+          "andere / other": "other"
+        }
+      },
+      "Broadcaster_Name": {
+        "name": "Broadcaster (which one)",
+        "tooltip": "Which one exactly? Editorial department or the precise client - 'Redaktion Fiktion', 'ARD Degeto Nord'. Not listed? Choose 'andere / other' above and type the name here.\n\nThe document shows both as ONE line: 'ARD Degeto · Redaktion Fiktion'. Required only with 'andere / other', otherwise optional."
+      },
+      "Rights_Holder": {
+        "name": "Rights Holder",
+        "tooltip": "Rights holder of the PRODUCTION - not the software rights holder named in the footer."
+      },
+      "Output_File": {
+        "name": "Output File",
+        "tooltip": "Full path of the saved file. Only then does the checksum bind the record to that exact file."
+      },
+      "Store_Prompt": {
+        "name": "Store Prompt",
+        "tooltip": "'show prompt' writes the prompt into the document - broadcasters require it. 'hide prompt' keeps it private: nobody can read the prompt, but anyone can verify that you did not change it afterwards.",
+        "options": {
+          "show prompt / Prompt zeigen": "show prompt",
+          "hide prompt / Prompt verbergen": "hide prompt"
+        }
+      },
+      "Prompt_Assignment": {
+        "name": "Prompt Assignment",
+        "tooltip": "Some workflows do not reveal which text is the prompt and which the negative prompt. Both then appear side by side in the document, unlabelled.\n\n'main text is the prompt': you state that the long text is the prompt. It is printed as such, marked as your statement.",
+        "options": {
+          "automatic / automatisch": "automatic",
+          "main text is the prompt / Haupttext ist der Prompt": "main text is the prompt"
+        }
+      },
+      "Preview_In_Node": {
+        "name": "Preview In Node",
+        "tooltip": "Shows the preview image inside the node. Some ComfyUI builds try to load a video preview instead and report an error - switch to 'off' then. It does not affect the record.",
+        "options": {
+          "on / an": "on",
+          "off / aus": "off"
+        }
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "pdf"
+      },
+      "1": {
+        "name": "record"
+      }
+    }
+  },
+  "ValydaProtokollBuendeln": {
+    "display_name": "VALYDA AI PROTOCOL · EU AI Act · Project (all clips)",
+    "description": "Once at the end of the production: collects all records of a project and writes ONE document with a contact sheet.",
+    "inputs": {
+      "Production": {
+        "name": "Production",
+        "tooltip": "The production whose records are combined into ONE document - the choices are the existing folders under output/valyda, newest first. The list refreshes itself when the node is clicked; if a fresh project is missing, press Ctrl+F5 in the browser."
+      },
+      "Producer": {
+        "name": "Producer",
+        "tooltip": "Production company. Left empty: taken from the records if they agree unanimously, otherwise 'not stated'."
+      },
+      "Co_Producer": {
+        "name": "Co-Producer",
+        "tooltip": "Co-producing company, if any. Left empty: taken from the records if they agree unanimously; appears on the record only when filled."
+      },
+      "Rights_Holder": {
+        "name": "Rights Holder",
+        "tooltip": "Rights holder of the PRODUCTION - not the software rights holder named in the footer. Left empty: taken from the records if they agree unanimously."
+      },
+      "Reference_File": {
+        "name": "Reference File",
+        "tooltip": "Full path of the final master this record refers to - usually the broadcast cut. If the file exists, its checksum is taken."
+      },
+      "Version": {
+        "name": "Version",
+        "tooltip": "Which cut this record refers to, e.g. 'final cut v3' or 'broadcast cut R3'."
+      },
+      "Multiple_Runs": {
+        "name": "Multiple Runs",
+        "tooltip": "If a shot was rendered several times, there are several records for it. 'newest clip per scene' keeps only the latest of each - provided the scene is spelled identically.",
+        "options": {
+          "keep all clips / alle behalten": "keep all clips",
+          "newest clip per scene / neuester je Szene": "newest clip per scene"
+        }
+      },
+      "Output": {
+        "name": "Output",
+        "tooltip": "Which edition to write. 'both' delivers the Creator sheet AND the Broadcast record from the same material.",
+        "options": {
+          "both / beide": "both"
+        }
+      },
+      "External_1": {
+        "name": "External 1",
+        "tooltip": "Items created OUTSIDE ComfyUI (Photoshop, Topaz, DaVinci - or one of the cloud services in its own web app instead of as a node). Format:\nScene | AI system | Reason | Timecode | disclosure yes/no\nExample:\nScene 2 harbour | Kling 2.5 Pro | establishing shot | 00:04:12:07 | no\nAppears in the document as a MANUAL ENTRY, not machine-verified."
+      },
+      "External_2": {
+        "name": "External 2",
+        "tooltip": "same as External_1"
+      },
+      "External_3": {
+        "name": "External 3",
+        "tooltip": "same as External_1"
+      },
+      "External_4": {
+        "name": "External 4",
+        "tooltip": "same as External_1"
+      },
+      "External_5": {
+        "name": "External 5",
+        "tooltip": "same as External_1"
+      },
+      "Records_Folder": {
+        "name": "Records Folder",
+        "tooltip": "Escape hatch for special cases: folder holding the records, as a relative sub-path underneath output/valyda (sub-folders and several levels are fine). Absolute paths, drive letters and \"..\" are refused. Leave empty - then the selection above applies."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "pdf"
+      }
+    }
+  }
+}
