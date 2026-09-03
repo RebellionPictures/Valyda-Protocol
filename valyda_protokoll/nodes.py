@@ -84,14 +84,77 @@ def _kennung_einpassen(wurzel: str, unterordner: str, kennung: str) -> str:
     return kurz
 
 
-def _ausgabeordner(projekt: str = "", unterordner: str = "valyda") -> str:
-    """output/valyda/<Projekt>/ - je Produktion ein eigener Ordner."""
+#: Der einzige Boden, auf den dieses Plugin schreibt: output/valyda.
+#: Alles, was ein Nutzer eintraegt, ist ein RELATIVER Unterpfad darunter.
+#: Ausserhalb davon wird nichts angelegt und nichts geschrieben.
+VALYDA_BASIS = "valyda"
+
+
+def _ausgabewurzel() -> str:
+    """Das Ausgabeverzeichnis von ComfyUI - ausserhalb davon der Notbehelf."""
     if folder_paths is not None:
-        wurzel = folder_paths.get_output_directory()
-    else:
-        wurzel = os.path.abspath("output")
+        return folder_paths.get_output_directory()
+    return os.path.abspath("output")
+
+
+def _basisordner() -> str:
+    """output/valyda - der feste Boden, unter dem jeder Schreibweg bleibt."""
+    return os.path.join(_ausgabewurzel(), VALYDA_BASIS)
+
+
+def _liegt_unter(basis: str, ziel: str) -> bool:
+    """
+    Liegt `ziel` wirklich unterhalb von `basis`?
+
+    Die Reihenfolge ist der ganze Punkt: erst wird der Pfad VOLLSTAENDIG
+    aufgeloest, dann wird gefragt, wo er liegt. Und aufgeloest wird mit
+    realpath, nicht mit abspath - eine Verknuepfung, die im Basisordner steht
+    und nach draussen zeigt, muss auffliegen. Andersherum - erst pruefen,
+    dann aufloesen - rutscht genau die durch.
+    """
+    try:
+        b = os.path.normcase(os.path.realpath(basis))
+        z = os.path.normcase(os.path.realpath(ziel))
+    except (OSError, ValueError):
+        return False
+    if not b:
+        return False
+    if z == b:
+        return True
+    try:
+        # Auf verschiedenen Laufwerken wirft commonpath. Das ist kein Fehler
+        # des Aufrufers, sondern die Antwort: liegt nicht darunter.
+        return os.path.commonpath([b, z]) == b
+    except ValueError:
+        return False
+
+
+def _ausgabeordner(projekt: str = "", unterordner: str = VALYDA_BASIS) -> str:
+    """output/valyda/<Projekt>/ - je Produktion ein eigener Ordner."""
+    wurzel = _ausgabewurzel()
     kennung = _kennung_einpassen(wurzel, unterordner, projektkennung(projekt))
     ordner = os.path.join(wurzel, unterordner, kennung)
+
+    # Derselbe Riegel wie beim Feld "Records_Folder", auch hier. projektkennung()
+    # laesst zwar nur Buchstaben, Ziffern, "-" und "_" durch, es kaeme also
+    # ohnehin nichts durch - aber der Riegel sitzt jetzt an JEDER Stelle, die
+    # einen Schreibordner bildet, und nicht nur dort, wo man ihn erwartet.
+    #
+    # Geprueft wird gegen _basisordner(), NICHT gegen das, was der Aufrufer als
+    # `unterordner` mitgibt. Der Grund: eine Pruefung, deren Basis vom Aufrufer
+    # kommt, sichert weniger zu als ihr Name. Sie fragt dann naemlich nur
+    # "liegt das Ergebnis unter dem, was du mir als Basis genannt hast" - und
+    # beantwortet sich damit selbst, sobald jemand einen anderen `unterordner`
+    # uebergibt. Der Boden steht fest, oder es ist keiner. Heute uebergibt kein
+    # Aufrufer etwas anderes als die Vorgabe; sollte es einmal jemand tun,
+    # faellt es hier auf, statt still hinauszufuehren.
+    if not _liegt_unter(_basisordner(), ordner):
+        raise ValueError(
+            "VALYDA: the output folder would lie outside the base folder.\n"
+            "        %s\n"
+            "        Allowed is only what lies underneath\n"
+            "        %s"
+            % (ordner, _basisordner()))
 
     if len(ordner) + 1 + LAENGSTER_DATEINAME > MAX_PFAD:
         raise ValueError(
@@ -135,21 +198,75 @@ def _eingang_verbunden(prompt: Optional[Dict[str, Any]], eigene_id: Any) -> bool
 
 def _ordner_aus_angabe(angabe: str) -> str:
     """
-    Macht aus der Angabe im Feld "Aktenordner" einen Pfad.
+    Macht aus der Angabe im Feld "Records_Folder" einen Pfad - und laesst ihn
+    unter output/valyda.
 
-    Vorher lief eine relative Angabe durch _ausgabeordner("", angabe) - und das
-    haengte die Kennung des LEEREN Projektnamens an, also "_ohne_projekt". Wer
-    "valyda/NORDLICHT" eintippte, landete in "valyda/NORDLICHT/_ohne_projekt",
-    wo nie eine Akte geschrieben wurde.
+    Die Angabe ist ein RELATIVER Unterpfad. Mehrere Stufen bleiben erlaubt,
+    der Nutzer behaelt seine Ordnung. Abgewiesen werden absolute Pfade,
+    Laufwerksbuchstaben, UNC-Pfade und jedes ".." - und zum Schluss, nach dem
+    vollstaendigen Aufloesen, noch einmal alles, was trotzdem nicht unter dem
+    Basisordner liegt.
+
+    Vorher stand hier: eine absolute Angabe wurde unveraendert zurueckgegeben,
+    eine relative an das Ausgabeverzeichnis gehaengt - ".." inbegriffen. Damit
+    war jedes Verzeichnis erreichbar, an das der Server herankam.
     """
-    roh = (angabe or "").strip()
-    if os.path.isabs(roh):
-        return roh
-    if folder_paths is not None:
-        wurzel = folder_paths.get_output_directory()
-    else:
-        wurzel = os.path.abspath("output")
-    return os.path.normpath(os.path.join(wurzel, roh))
+    import ntpath
+    import posixpath
+
+    basis = _basisordner()
+    roh = (angabe or "").strip().strip('"').strip("'").strip()
+    if not roh:
+        return basis
+
+    def abweisen(grund):
+        raise ValueError(
+            "VALYDA: the records folder was not accepted.\n"
+            "        Entered: %s\n"
+            "        Reason: %s\n"
+            "        The entry is a relative sub-path underneath\n"
+            "        %s\n"
+            "        Sub-folders are fine, several levels too - for example\n"
+            "        NORDLICHT  or  NORDLICHT/Take_02"
+            % (angabe, grund, basis))
+
+    # Laufwerksbuchstaben und UNC. ntpath wird ausdruecklich MIT gefragt, auch
+    # unter Linux: "C:\\..." und "\\\\server\\share" sollen ueberall dasselbe
+    # bedeuten, naemlich abgewiesen. Und "C:ohne_schraegstrich" ist unter
+    # Windows kein absoluter Pfad, os.path.join wirft den Basisordner
+    # trotzdem weg - deshalb faengt splitdrive und nicht isabs diesen Fall.
+    if ntpath.splitdrive(roh)[0] or os.path.splitdrive(roh)[0]:
+        abweisen("drive letters and UNC paths are not allowed")
+    if roh[0] in "/\\":
+        abweisen("absolute paths are not allowed")
+    if os.path.isabs(roh) or ntpath.isabs(roh) or posixpath.isabs(roh):
+        abweisen("absolute paths are not allowed")
+
+    teile = []
+    for stueck in roh.replace("\\", "/").split("/"):
+        stueck = stueck.strip()
+        if stueck in ("", "."):
+            continue
+        if stueck == "..":
+            abweisen('".." is not allowed - the entry must not climb out, '
+                     "not at the front and not in the middle")
+        teile.append(stueck)
+
+    # Altbestand: wer bisher "valyda/NORDLICHT" eintrug, meinte genau diesen
+    # Ordner. Das eine fuehrende Wort faellt weg - mit Ansage, nicht still.
+    if teile and teile[0].lower() == VALYDA_BASIS:
+        teile.pop(0)
+        print("[VALYDA] Note: the leading \"%s/\" was dropped - the entry is "
+              "already relative to %s" % (VALYDA_BASIS, basis))
+
+    ziel = os.path.normpath(os.path.join(basis, *teile)) if teile else basis
+
+    # Der entscheidende Riegel, ganz zum Schluss: der Pfad ist jetzt
+    # vollstaendig aufgeloest, ERST DANN wird gefragt, wo er liegt. Hier faellt
+    # auch eine Verknuepfung im Basisordner auf, die nach draussen zeigt.
+    if not _liegt_unter(basis, ziel):
+        abweisen("after resolving, the path lies outside the base folder")
+    return ziel
 
 
 def _modellpfad(dateiname: str) -> Optional[str]:
@@ -1512,8 +1629,11 @@ class ValydaProtokollBuendeln:
                 "External_5": ("STRING", {"default": "", "tooltip": "same as External_1"}),
                 "Records_Folder": ("STRING", {"default": "",
                     "tooltip": "Escape hatch for special cases: folder holding the "
-                               "records, absolute or relative to output. Leave empty - "
-                               "then the selection above applies."}),
+                               "records, as a relative sub-path underneath "
+                               "output/valyda (sub-folders and several levels are "
+                               "fine). Absolute paths, drive letters and \"..\" are "
+                               "refused. Leave empty - then the selection above "
+                               "applies."}),
             },
         }
 
