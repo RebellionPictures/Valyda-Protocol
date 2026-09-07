@@ -1,27 +1,30 @@
 [project]
-# Registry node id. Immutable once published — users install with:
-#   comfy node install valyda-protocol
+# Der Name in der Registry. Bewusst ohne "comfyui"-Vorsatz: comfy-cli schneidet
+# ihn beim Veroeffentlichen ohnehin ab, und die Registry-Vorgaben raten davon ab.
+# Nach dem Anlegen ist er unveraenderlich.
 name = "valyda-protocol"
-description = "ComfyUI Node for automated log generation in accordance with the European AI Act"
-# Semantic versioning. The registry rejects a re-publish of an existing version,
-# so bump this before every publish. See note in SETUP-GITHUB.md about 2.3.
-version = "2.3.3"
+description = "EU AI Act and broadcaster disclosure records, generated from the executed ComfyUI workflow. By VALYDA / Rebellion Pictures Berlin."
+version = "2.3.4"
 license = { file = "LICENSE" }
 requires-python = ">=3.9"
+dependencies = ["reportlab>=4.0", "Pillow"]
 classifiers = [
     "Operating System :: OS Independent",
 ]
-dynamic = ["dependencies"]
-
-[tool.setuptools.dynamic]
-dependencies = { file = ["requirements.txt"] }
 
 [project.urls]
 Repository = "https://github.com/RebellionPictures/Valyda-Protocol"
-"Bug Tracker" = "https://github.com/RebellionPictures/Valyda-Protocol/issues"
+Issues = "https://github.com/RebellionPictures/Valyda-Protocol/issues"
 
 [tool.comfy]
 PublisherId = "rebellion-pictures"
-DisplayName = "VALYDA Protocol"
+# Anzeigename in Registry und Manager - die Namensregel vom 01.08.
+# (AI PROTOCOL ueberall). Der Registry-NAME "valyda-protocol" oben bleibt.
+DisplayName = "VALYDA AI PROTOCOL"
+# Konto-Schreibweise: RebellionPictures. raw.githubusercontent.com ist beim
+# Kontonamen gross-klein-empfindlich - "rebellion-pictures" lieferte 404
+# (gemessen 06.09.2026). PublisherId darueber ist die Registry-Kennung und
+# hat mit GitHub nichts zu tun, die bleibt klein und mit Bindestrich.
 Icon = "https://raw.githubusercontent.com/RebellionPictures/Valyda-Protocol/main/assets/icon/icon.png"
 Banner = "https://raw.githubusercontent.com/RebellionPictures/Valyda-Protocol/main/assets/banner/banner.png"
+Tags = ["utility", "documentation", "compliance", "eu-ai-act", "provenance"]

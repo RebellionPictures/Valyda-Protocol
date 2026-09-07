@@ -1,6 +1,6 @@
 # Trademark notice
 
-Created by Peter Nix.
+Created by VALYDA.
 Published and distributed by Rebellion Pictures Berlin.
 
 VALYDA and the VALYDA emblem are trademarks of Rebellion Pictures

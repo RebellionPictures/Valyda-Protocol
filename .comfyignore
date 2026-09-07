@@ -1,0 +1,16 @@
+# Was NICHT ins veroeffentlichte Registry-Paket kommt.
+#
+# Diese Datei liegt ueber .gitignore: was git schon nicht kennt, ist ohnehin
+# draussen. Hier steht, was im Git BLEIBEN soll, aber nicht ins Paket gehoert.
+# Die Schreibweise ist die von .gitignore.
+
+# Werkstattzeug: Prueflaeufe, Belastungsproben, ein Einrichtungs-Skript. Kein
+# Auslieferungscode importiert etwas daraus - nur zwei Kommentare in pdf.py
+# erwaehnen den Ordner. Er gehoert in die Versionierung, weil die Pruefstrecke
+# die Geschichte dieses Moduls mittraegt; ins Paket gehoert er nicht.
+#
+# Dazu der harte Grund: pruefung/randpruefung.py enthaelt fuenf
+# subprocess-Aufrufe (Zeilen 40, 81, 83, 90, 298), und "pdftotext" steht dort
+# als relativer Pfad. Der Registry-Pruefer sperrt beides. Genau daran ist
+# Fassung 2.3.0 haengengeblieben - an einer Datei, die im Plugin nichts tut.
+pruefung/

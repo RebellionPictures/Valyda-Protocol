@@ -1,0 +1,44 @@
+__pycache__/
+*.pyc
+output/
+valyda_hash_cache.json
+pruefung/ausgabe/
+pruefung/ausgabe_durchlauf/
+
+# Ordner, die neben dem Quelltext liegen und nicht zum Produkt gehoeren:
+# Erzeugnisse aus dem Code, die Werkbank, Kopien alter Staende, Sicherungen.
+# Sie beschreiben unseren Weg und diesen Rechner - beides geht einen Nutzer
+# nichts an, der das Modul installiert.
+muster/
+uebergabe/
+werkzeug/
+archiv/
+sicherung/
+
+# Zurueckgelegte Staende einzelner Bilddateien. Sie liegen absichtlich neben
+# dem Original, damit ein Emblemwechsel umkehrbar bleibt - aber sie gehoeren
+# weder in die Historie noch ins Veroeffentlichungspaket.
+*_alt.png
+
+# Zulieferungen und Notizen zum Arbeitsstand, die in der Wurzel abgelegt
+# werden. Das Repository ist eine Produktseite: was darin steht, soll ein
+# Fremder lesen koennen, ohne etwas ueber unsere Ablage zu erfahren.
+/*.pdf
+LIESMICH_ZUERST.txt
+docs/UEBERGABE_ComfyUI-Node-AI-Act.md
+docs/PHASE0_PRUEFUNG.md
+# Die Spezifikation ist ueber tausend Zeilen deutsch - ein internationaler
+# Entwickler laedt sonst ein englisches Plugin mit einem langen deutschen
+# Dokument darin (Pit, 03.08.). Sie bleibt auf der Platte und wandert ueber
+# die Sicherung mit, wie das Uebergabe-Blatt.
+docs/VALYDA_KI_PROTOKOLL.md
+# Pits Notiz zur Fassung 2.3.1: was gegen 2.3.0 geaendert wurde und warum.
+# Deutsch, und sie beschreibt unseren Weg, nicht das Produkt - wie das
+# Uebergabe-Blatt und der Pruefbericht daneben.
+docs/VALYDA_PROTOCOL_2-3-1_WAS_GEAENDERT_WURDE.md
+# Die beiden Anleitungs-PDF (Pit, 06.09.2026): sie tragen in der Fusszeile
+# noch den Personennamen, ein Erzeuger dafuer ist nicht im Repo. Die
+# gleichnamigen .md sind die ausgelieferte Fassung. Die PDF bleiben auf
+# der Platte - Pit hat Gestaltung darin - und kommen nicht ins Paket.
+HOW-TO-USE-IT.pdf
+SO-WIRD-ES-BENUTZT_DE.pdf

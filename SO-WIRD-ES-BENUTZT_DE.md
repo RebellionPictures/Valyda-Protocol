@@ -105,6 +105,6 @@ Leerzeichen und Sonderzeichen werden im Ordnernamen zu Unterstrichen. Lässt du 
 
 ---
 
-*VALYDA AI PROTOCOL · © 2026 Peter Nix · Selbstauskunft des Produzenten, kein Echtheitsnachweis*
+*VALYDA AI PROTOCOL · © 2026 Rebellion Pictures · Selbstauskunft des Produzenten, kein Echtheitsnachweis*
 
 *This guide in English: [HOW-TO-USE-IT.md](HOW-TO-USE-IT.md)*

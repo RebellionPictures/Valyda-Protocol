@@ -75,14 +75,31 @@ _LOGO = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # the cell borders are known here anyway, we draw them ourselves.
 # pruefung/randpruefung.py then checks each word lies ENTIRELY in its cell.
 #
-# Enabled only in the test environment (VALYDA_ZELLPRUEFUNG=1): then a
-# <name>.pdf.zellen.json lies next to every PDF. User runs write nothing.
+# Enabled only from the test scripts, which set the module flag below: then
+# a <name>.pdf.zellen.json lies next to every PDF. User runs write nothing.
 # Coordinates: points, counted from the SHEET BOTTOM (as the canvas returns them).
+#
+# Until 2.3.3 the switch was an environment variable. It is a module flag
+# now because the registry scanner reports every read of the process
+# environment as python_environment_manipulation (YARA $env_read2,
+# T1574.007) - in 2.3.2 and 2.3.3 that single line was the only finding
+# left in the whole package. The rule matches bytes, not parsed code, so
+# neither the call nor the name of the variable may appear here, not even
+# inside a comment; the full account lives in pruefung/README.md, which is
+# not shipped. Nothing is lost: pruefung/ is not shipped either, so inside
+# an installed package the query could never have been true anyway. The
+# test scripts build their documents in their OWN process (no subprocess,
+# no multiprocessing - checked 06.09.2026), so a module flag reaches
+# pdf.py just as reliably as the variable did.
 _ZELLEN: List[Dict[str, float]] = []
+
+#: Wird von pruefung/probelauf.py, belastung.py und durchlauf.py
+#: auf True gesetzt.
+ZELLPRUEFUNG = False
 
 
 def _zellpruefung_an() -> bool:
-    return bool(os.environ.get("VALYDA_ZELLPRUEFUNG"))
+    return ZELLPRUEFUNG
 
 
 class Tabelle(Table):

@@ -105,6 +105,6 @@ Spaces and special characters become underscores in the folder name. If you leav
 
 ---
 
-*VALYDA AI PROTOCOL · © 2026 Peter Nix · Self-declaration by the producer, not a proof of authenticity*
+*VALYDA AI PROTOCOL · © 2026 Rebellion Pictures · Self-declaration by the producer, not a proof of authenticity*
 
 *Diese Anleitung auf Deutsch: [SO-WIRD-ES-BENUTZT_DE.md](SO-WIRD-ES-BENUTZT_DE.md)*

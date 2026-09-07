@@ -1538,6 +1538,29 @@ def _projektordner() -> List[str]:
         return []
 
 
+def _projektordner_pfad(name: str) -> Optional[str]:
+    """
+    The path of an EXISTING project folder under output/valyda - or None.
+
+    The dropdown and _neuestes_projekt() hand over folder names exactly as
+    they lie on disk. Such a name must NOT go through projektkennung()
+    again: that function cleans user input and strips leading underscores,
+    so "_ohne_projekt" (the folder of clips without a production name)
+    became "ohne_projekt" - an empty folder created next to the full one,
+    and the run ended with "no records found" (measured 06.09.2026, three
+    runs in ComfyUI's log). Accepted are only names _projektordner() really
+    found - the same latch as in /valyda/akten_auskunft - and nothing is
+    created here.
+    """
+    name = (name or "").strip()
+    if not name or name not in _projektordner():
+        return None
+    ordner = os.path.join(_basisordner(), name)
+    if not _liegt_unter(_basisordner(), ordner):
+        return None
+    return ordner
+
+
 # ---------------------------------------------------------------- node 3
 class ValydaProtokollBuendeln:
     """Alle Akten einer Produktion zu einem Dokument."""
@@ -1670,15 +1693,18 @@ class ValydaProtokollBuendeln:
                 + " If a fresh project does not "
                 "show in the list, press Ctrl+F5 in the browser.")
 
-        # Without a statement the folder is derived from the production name -
-        # exactly the one the per-clip nodes wrote into. The dropdown returns
-        # the FOLDER NAME; projektkennung() is idempotent for such names,
-        # which is why a hand-typed title from old workflows keeps working
-        # too.
+        # Without a statement the folder comes from the production field,
+        # and two kinds of value arrive here. A FOLDER NAME - picked in the
+        # dropdown or resolved from "latest project" - is taken exactly as
+        # it lies on disk. A hand-typed TITLE from an old workflow is
+        # derived through projektkennung(), as the per-clip nodes did when
+        # writing. projektkennung() is NOT idempotent for every folder
+        # name: it strips leading underscores, and "_ohne_projekt" turned
+        # into an empty "ohne_projekt" next to the full folder (06.09.2026).
         if Records_Folder.strip():
             ordner = _ordner_aus_angabe(Records_Folder)
         else:
-            ordner = _ausgabeordner(Produktion)
+            ordner = _projektordner_pfad(Produktion) or _ausgabeordner(Produktion)
 
         if not os.path.isdir(ordner):
             raise ValueError(
@@ -2156,14 +2182,11 @@ try:  # only present inside ComfyUI
         name = str(request.rel_url.query.get("projekt") or "").strip()
         if not name or name == NEUESTES_PROJEKT:
             name = _neuestes_projekt() or ""
-        if not name or name not in _projektordner():
+        # The same helper as Buendeln.run - ONE way from folder name to path.
+        ordner = _projektordner_pfad(name)
+        if ordner is None:
             return web.json_response({"projekt": name, "anzahl": 0,
                                       "felder": {}})
-        if folder_paths is not None:
-            wurzel = folder_paths.get_output_directory()
-        else:
-            wurzel = os.path.abspath("output")
-        ordner = os.path.join(wurzel, "valyda", name)
         akten: List[Dict[str, Any]] = []
         try:
             for datei in sorted(os.listdir(ordner)):
